@@ -32,7 +32,7 @@ jobs:
       - name: Browser
         run: |
           pip install playwright imageio-ffmpeg
-          python -m playwright install chromium
+          python -m playwright install --with-deps chromium
       - name: Record
         run: |
           python -m http.server 8765 -d web-dist >/dev/null 2>&1 &
