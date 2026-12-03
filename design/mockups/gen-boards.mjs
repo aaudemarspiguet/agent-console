@@ -73,10 +73,10 @@ const MARK_STROKE = +(T.type.stem[MN.weight] * MN.size / MK.glyph * 24).toFixed(
 // padding predates the page dots and left too much space above the title), so the title row starts there.
 const LIST_ROW_X = 4, LIST_PAD = { right: 12, bottom: 18 }; LIST_PAD.top = LIST_PAD.right + LIST_ROW_X;
 const VIEW_PAD_TOP = 22;
-const TITLE_ROW_H = Math.max(T.type.island.title.lineHeight, T.layout.mark.size);
+const TITLE_ROW_H = Math.max(T.type.island.listTitle.lineHeight, T.layout.mark.size);
 // the page dots sit as far from the screen's bottom edge as the title's ink (its cap top) is from the top edge (the user, 2026-12-03)
 // (the title is centred on its row against the corner marks, so a mark taller than its line pushes it down)
-const TITLE_INK_TOP = +(LIST_PAD.top + (TITLE_ROW_H - T.type.island.title.lineHeight) / 2 + (T.type.island.title.lineHeight - CAPH * T.type.island.title.size) / 2).toFixed(2);
+const TITLE_INK_TOP = +(LIST_PAD.top + (TITLE_ROW_H - T.type.island.listTitle.lineHeight) / 2 + (T.type.island.listTitle.lineHeight - CAPH * T.type.island.listTitle.size) / 2).toFixed(2);
 // opening a session: the chosen row's bot travels from its list place to the header's (row centre to header centre)
 const MOTION_TITLE = LIST_PAD.top + TITLE_ROW_H + 6 + T.layout.row.h / 2 - (VIEW_PAD_TOP + T.bot.size / 2);
 const OPEN_BOX_TOP = VIEW_PAD_TOP + T.bot.size + 12 + T.type.island.sub.lineHeight + 8;
@@ -204,7 +204,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .bot{flex:none;display:block}
 .xh{display:flex;align-items:center;gap:10px;flex:none}
 .xt{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-.big{${font(TY.title)}}
+.big{${font(TY.title)}}.big.lt{${font(TY.listTitle)}}
 .xh .big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub{${font(TY.sub)};color:${I.textSecondary}}
 .xsub{padding:12px 4px 8px;${font(TY.sub)};color:${I.textSecondary};display:flex;align-items:center;gap:6px}
@@ -305,7 +305,7 @@ const use = (pct, label, d = 30, sw = 3.5) => {
   const r = (d - sw) / 2, C = 2 * Math.PI * r, m = d / 2;
   return `<span class="use" role="img" aria-label="${label}" style="width: ${d}px; height: ${d}px"><svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}"><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="${sw}"/><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="${T.color.badge.amber.fg}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(2)} ${C.toFixed(2)}"/></svg><b>${pct}</b></span>`;
 };
-const titleRow = (title) => `      <div style="display: flex; align-items: center; padding: 0 4px 6px; flex: none"><span class="big" style="flex-grow: 1">${title}</span>${marks(62, 'Closest limit: Claude Code, 62% of its 5-hour window')}</div>`;
+const titleRow = (title) => `      <div style="display: flex; align-items: center; padding: 0 4px 6px; flex: none"><span class="big lt" style="flex-grow: 1">${title}</span>${marks(62, 'Closest limit: Claude Code, 62% of its 5-hour window')}</div>`;
 // open: a frame part-way through opening a session (the user, 2026-12-03): while the screen widens like a window
 // being resized, the other rows fade, the chosen row slides up to the top row, and its action box slides up from
 // under the screen's bottom edge. t is how far along (0 to 1); box is the box's html.
