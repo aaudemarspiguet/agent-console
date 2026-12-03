@@ -1,0 +1,46 @@
+# Renders stills and a short recording of the screen-widen motion from the web build, so a change can be
+# looked at before anything is sent to the phone. Sends nothing to Expo. Runs when this file or the script changes,
+# or by hand.
+name: Pipdeck motion stills
+
+on:
+  push:
+    paths:
+      - '.github/workflows/render-motion-stills.yml'
+      - 'design/mockups/render-motion.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Web build
+        working-directory: apps/mobile
+        run: CI=1 npx expo export --platform web --output-dir ../../web-dist
+      - name: Browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Record
+        run: |
+          python -m http.server 8765 -d web-dist >/dev/null 2>&1 &
+          sleep 2
+          python design/mockups/render-motion.py stills
+          v=$(ls stills/*.webm | head -1)
+          ffmpeg -y -loglevel error -i "$v" -movflags +faststart -pix_fmt yuv420p -vf "scale=1748:-2" stills/motion.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motion-stills
+          path: stills/
