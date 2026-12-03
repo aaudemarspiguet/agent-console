@@ -167,7 +167,7 @@
   svg.clay.err g.body { animation: clay-sigh 5.5s var(--d, 0s) ease-in-out infinite; }
   @keyframes clay-sigh { 0%, 10%, 94%, 100% { transform: none; } 30% { transform: translateY(-.4px) scale(.985, 1.025); } 50% { transform: scale(1.07, .91) rotate(-1.2deg); } 60% { transform: scale(1.06, .92) rotate(.8deg); } 74% { transform: scale(1.05, .93); } }
   @keyframes clay-sleep { 0%, 100% { transform: rotate(-7deg) scale(1.015, .985); } 50% { transform: rotate(-7deg); } }
-  @keyframes clay-z { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 20% { opacity: .9; } 70% { opacity: .6; } 100% { transform: translate(2.4px, -5px) scale(1) rotate(10deg); opacity: 0; } }
+  @keyframes clay-z { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 15% { opacity: 1; } 75% { opacity: .9; } 100% { transform: translate(2.6px, -5.5px) scale(1.05) rotate(10deg); opacity: 0; } }
   @keyframes clay-read { 0% { transform: translateX(-.4px); } 85% { transform: translateX(.9px); } 100% { transform: translateX(-.4px); } }
   @keyframes clay-jump { 0%, 50% { transform: none; } 60% { transform: scale(1.14, .84); } 72% { transform: translateY(-3.6px) scale(.92, 1.1); } 84% { transform: scale(1.14, .84); } 92% { transform: scale(.97, 1.04); } 100% { transform: none; } }
   svg.clay.enter g.body { transform-origin: 12px 13.5px; animation: clay-enter .28s cubic-bezier(.3,1.4,.6,1) both; }
@@ -239,7 +239,7 @@
   };
 
   // A clay Z for sleeping bots
-  const Z = (P) => P.piece(roll(0, 0, 1.7, 0, 0.6) + roll(1.6, 0.05, 0.1, 1.75, 0.6) + roll(0, 1.8, 1.7, 1.8, 0.6), WHITE);
+  const Z = (P) => P.piece(roll(0, 0, 2.7, 0, 0.95) + roll(2.55, 0.1, 0.15, 2.75, 0.95) + roll(0, 2.85, 2.7, 2.85, 0.95), WHITE);
 
   /** An SVG string for one bot. K: { color, top, nose, ears, extra, seed, hair? }. opts: { className, style } */
   const draw = (K, st, opts = {}) => {
@@ -275,7 +275,7 @@
       `<g transform="translate(0 ${topDy.toFixed(2)})">${PARTS.top[K.top].draw(P, c, G)}</g>` + // hair and hats first: the eyes and ridges always sit on top
       f.cheeks + f.eyes + (X.over ? X.draw(P, c, G) : '') +
       `<g transform="translate(0 ${ny.toFixed(2)})">${nose}${X.over || X.late ? '' : X.draw(P, c, G)}</g>` + (X.late ? X.draw(P, c, G) : '');
-    const zz = S === 'idle' ? [1, 2].map((n) => `<g transform="translate(${(12 + G.hw * 0.55).toFixed(2)} ${(G.cy - G.hh * 0.75).toFixed(2)})"><g class="z z${n}">${Z(P)}</g></g>`).join('') : '';
+    const zz = S === 'idle' ? [1, 2].map((n) => `<g transform="translate(${(12 + G.hw * 0.5).toFixed(2)} ${(G.cy - G.hh * 0.85).toFixed(2)})"><g class="z z${n}">${Z(P)}</g></g>`).join('') : '';
     const style = `--d:${(-Math.random() * 3).toFixed(2)}s;--b:${(3.8 + Math.random() * 2.6).toFixed(2)}s;${opts.style || ''}`;
     return `<svg class="clay ${st} ${opts.className || ''}" viewBox="0 0 24 24" style="${style}" role="img" aria-label="${LABEL[S] || ''}"><defs>${P.defs.join('')}</defs>` +
       `<ellipse cx="12" cy="22.6" rx="${G.hw - 0.6}" ry="1" fill="#000" fill-opacity=".5"/><g class="body"><g filter="url(#${id}t)">${body}</g></g>${zz}</svg>`;
