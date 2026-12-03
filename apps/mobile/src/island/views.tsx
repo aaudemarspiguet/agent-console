@@ -4,6 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { parsePairing } from '../link/client';
 import { AGENT_NAMES, EFFORT_LEVELS } from './demo';
 import { Badge, Caret, GREY, PulseDot, StatusGlyph, statusOf, type } from './parts';
+import { characterFor } from './characters';
 import { Pip, moodOf, moodOfTone } from './pip';
 import { island, KEYS_PER_PAGE, type IslandState, type View as IslandView } from './store';
 import type { Side } from '../useCameraSide';
@@ -36,10 +37,11 @@ function Header({ s, n, still }: { s: IslandState; n: number; still: boolean }) 
   if (!session) return null;
   const pending = island.pendingFor(n);
   const st = statusOf(session, pending);
+  const ch = characterFor(s.sessions, n)!;
   return (
     <View style={styles.header}>
       <Text style={type.number}>{n}</Text>
-      <Pip mood={moodOf(session, pending)} size={28} still={still} />
+      <Pip mood={moodOf(session, pending)} size={28} still={still} character={ch.K} born={ch.born} />
       <View style={styles.texts}>
         <Text style={type.title} numberOfLines={1}>
           {session.project}
@@ -107,6 +109,7 @@ function List({ s, side, still }: ViewProps) {
           }
           const pending = island.pendingFor(n);
           const st = statusOf(session, pending);
+          const ch = characterFor(s.sessions, n)!;
           return (
             <Pressable
               key={n}
@@ -116,7 +119,7 @@ function List({ s, side, still }: ViewProps) {
               accessibilityLabel={`Session ${n}: ${session.project}, ${st.label}`}
             >
               <Text style={type.number}>{n}</Text>
-              <Pip mood={moodOf(session, pending)} size={24} still={still} />
+              <Pip mood={moodOf(session, pending)} size={24} still={still} character={ch.K} born={ch.born} />
               <View style={styles.texts}>
                 <Text style={type.row} numberOfLines={1}>
                   {session.project}
@@ -332,9 +335,10 @@ function Effort({ s, side, still }: ViewProps) {
 function CardView({ s, side, still }: ViewProps) {
   const card = s.card;
   if (!card) return null;
+  const ch = card.agent && card.session ? characterFor(s.sessions, card.session) : null;
   return (
     <View style={[styles.half, pad(side, 56, 18)]}>
-      {card.agent ? <Pip mood={moodOfTone(card.tone)} size={40} still={still} /> : <Badge tone={card.tone} glyph={card.glyph} />}
+      {ch ? <Pip mood={moodOfTone(card.tone)} size={40} still={still} character={ch.K} born={ch.born} /> : <Badge tone={card.tone} glyph={card.glyph} />}
       <View style={styles.texts}>
         <Text style={type.title} numberOfLines={2}>
           {card.title}

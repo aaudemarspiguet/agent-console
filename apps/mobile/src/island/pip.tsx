@@ -1,13 +1,18 @@
-import { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, View, type ViewStyle } from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { Animated, Easing, Platform, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import { drawClay, drawZ, shadowWidth, zAnchor, type Character, type ClayState } from './clay';
 import type { Session } from './demo';
 import type { Tone } from './store';
 
 /**
- * Pip, Deck's own agent mark (A-11): a small face on a keycap whose eyes and mouth show the
- * session's state. Round eyes and a mouth keep it apart from Grok Bot's tall mouthless eyes. It blinks now and then in every state, at random intervals so rows never
- * blink together, and each state has its own expression. Chosen by the user on 2026-12-03
- * "for now"; its look is to be redesigned later. Concepts: design/brand/agent-mark.html.
+ * A session's bot (A-11): a clay character, drawn by clay.ts from the design source design/brand/clay.js.
+ * Its character says which session it is; its eyes, lids and brow ridges say the state.
+ *
+ * Kept cheap on purpose (the user, 2026-12-03: not a CPU-heavy accessory app). Each bot's few frames (its face,
+ * a blink, and Thinking's neutral face) are drawn once per character and state, never per frame. All motion is
+ * transforms and opacity on those still layers, run by the native driver on the UI thread, so nothing is redrawn
+ * and no JavaScript runs while it moves. Only Needs approval moves the body much; the rest stay calm.
  */
 export type Mood = 'idle' | 'thinking' | 'running' | 'waiting' | 'finished' | 'error';
 
@@ -32,181 +37,148 @@ export function moodOfTone(tone: Tone): Mood {
   return tone === 'green' ? 'finished' : tone === 'red' ? 'error' : tone === 'amber' ? 'waiting' : 'running';
 }
 
-/** The state colours of A-3; idle is a soft grey rather than unlit, so the face still reads. */
-const COLOR: Record<Mood, string> = {
-  idle: '#8A8A90',
-  thinking: '#64D2FF',
-  running: '#FFFFFF',
-  waiting: '#FF9F0A',
-  finished: '#30D158',
-  error: '#FF453A',
-};
+const STATE: Record<Mood, ClayState> = { idle: 'idle', thinking: 'think', running: 'run', waiting: 'wait', finished: 'done', error: 'err' };
 
 /** The native driver does not exist on the web. */
 const NATIVE = Platform.OS !== 'web';
-const ease = Easing.inOut(Easing.ease);
+const Z_XML = drawZ();
 
-export function Pip({ mood, size, still }: { mood: Mood; size: number; still: boolean }) {
-  const lid = useRef(new Animated.Value(1)).current; // eye height, 1 open, ~0 shut
-  const x = useRef(new Animated.Value(0)).current; // where it looks, in units of size
-  const y = useRef(new Animated.Value(0)).current;
+const loop = (v: Animated.Value, ms: number, easing = Easing.linear) =>
+  Animated.loop(Animated.timing(v, { toValue: 1, duration: ms, easing, useNativeDriver: NATIVE }));
 
-  // Blinking: every 2.5 to 6.5 seconds; a double blink when it needs you. Not for closed eyes.
+export function Pip({ mood, size, still, character, born = 0 }: { mood: Mood; size: number; still: boolean; character: Character; born?: number }) {
+  const st = STATE[mood];
+  const open = st !== 'idle' && st !== 'done';
+  // the frames, drawn once for this character and state
+  const face = useMemo(() => drawClay(character, st), [character, st]);
+  const blinkFace = useMemo(() => (open ? drawClay(character, st, { blink: true }) : null), [character, st, open]);
+  const neutralFace = useMemo(() => (st === 'think' ? drawClay(character, st, { neutral: true }) : null), [character, st]);
+
+  const t = useRef(new Animated.Value(0)).current; // the state's loop, 0 to 1
+  const blink = useRef(new Animated.Value(0)).current; // 1 while the lids are shut
+  const pop = useRef(new Animated.Value(Date.now() - born < 700 && !still ? 0 : 1)).current; // the pop-in
+
   useEffect(() => {
-    if (still || mood === 'finished' || mood === 'error') return undefined;
-    let timer: ReturnType<typeof setTimeout>;
-    let anim: Animated.CompositeAnimation | null = null;
-    const shut = () => Animated.timing(lid, { toValue: 0.08, duration: 70, easing: Easing.in(Easing.quad), useNativeDriver: NATIVE });
-    const open = () => Animated.timing(lid, { toValue: 1, duration: 110, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE });
-    const next = () => {
-      timer = setTimeout(() => {
-        const twice = mood === 'waiting' && Math.random() < 0.6;
-        anim = Animated.sequence(twice ? [shut(), open(), Animated.delay(90), shut(), open()] : [shut(), open()]);
-        anim.start(next);
-      }, (mood === 'idle' ? 3500 : 2500) + Math.random() * 4000);
-    };
-    next();
-    return () => {
-      clearTimeout(timer);
-      anim?.stop();
-      lid.setValue(1);
-    };
-  }, [mood, still, lid]);
+    if (still) return undefined;
+    Animated.timing(pop, { toValue: 1, duration: 280, easing: Easing.bezier(0.3, 1.4, 0.6, 1), useNativeDriver: NATIVE }).start();
+    return undefined;
+  }, [pop, still]);
 
-  // Gaze and movement for each mood, in units of the mark's size.
   useEffect(() => {
-    x.setValue(0);
-    y.setValue(0);
-    if (still) {
-      if (mood === 'thinking') {
-        x.setValue(0.06);
-        y.setValue(-0.06);
-      }
-      return undefined;
-    }
-    let timer: ReturnType<typeof setTimeout>;
-    let anim: Animated.CompositeAnimation | null = null;
-    const to = (v: Animated.Value, value: number, duration: number, easing = ease) =>
-      Animated.timing(v, { toValue: value, duration, easing, useNativeDriver: NATIVE });
-    const after = (ms: number, run: () => Animated.CompositeAnimation, loop: () => void) => {
-      timer = setTimeout(() => {
-        anim = run();
-        anim.start(({ finished }) => finished && loop());
-      }, ms);
-    };
-    const hop = () => Animated.sequence([to(y, -0.07, 140), to(y, 0, 160), to(y, -0.035, 110), to(y, 0, 130)]);
-    const step: Record<Mood, () => void> = {
-      // calm, glancing to one side or the other now and then
-      idle: () =>
-        after(2000 + Math.random() * 3000, () => {
-          const side = Math.random() < 0.5 ? -1 : 1;
-          return Animated.sequence([
-            Animated.parallel([to(x, 0.07 * side, 260), to(y, side > 0 ? -0.02 : 0, 260)]),
-            Animated.delay(900 + Math.random() * 700),
-            Animated.parallel([to(x, 0, 260), to(y, 0, 260)]),
-          ]);
-        }, step.idle),
-      // looking up and to the side, pondering, and drifting across now and then
-      thinking: () => {
-        x.setValue(0.06);
-        y.setValue(-0.06);
-        const loop = () =>
-          after(1800 + Math.random() * 2000, () => Animated.sequence([to(x, -0.04, 380), Animated.delay(1100 + Math.random() * 900), to(x, 0.06, 380)]), loop);
-        loop();
-      },
-      // reading along a line and snapping back to the start
-      running: () => {
-        x.setValue(-0.06);
-        const loop = () => after(0, () => Animated.sequence([to(x, 0.06, 1250, Easing.linear), to(x, -0.06, 160, Easing.out(Easing.quad))]), loop);
-        loop();
-      },
-      // looking straight out, with a small hop every couple of seconds
-      waiting: () => after(1600 + Math.random() * 800, hop, step.waiting),
-      // pleased, a little bounce now and then
-      finished: () => after(2600 + Math.random() * 1500, hop, step.finished),
-      // a small worried shake now and then
-      error: () =>
-        after(2600 + Math.random() * 1200, () => Animated.sequence([to(x, -0.06, 60), to(x, 0.06, 80), to(x, -0.03, 70), to(x, 0, 60)]), step.error),
-    };
-    step[mood]();
-    return () => {
-      clearTimeout(timer);
-      anim?.stop();
-    };
-  }, [mood, still, x, y]);
+    t.setValue(0);
+    if (still) return undefined;
+    const ms = { idle: 6000, think: 5000, run: 0, wait: 2000, done: 0, err: 5500 }[st];
+    if (!ms) return undefined;
+    const a = loop(t, ms);
+    a.start();
+    return () => a.stop();
+  }, [st, still, t]);
 
-  const color = COLOR[mood];
-  const u = size;
-  const eye = eyeStyle(mood, u, color);
-  const look = {
-    transform: [
-      { translateX: x.interpolate({ inputRange: [-1, 1], outputRange: [-u, u] }) },
-      { translateY: y.interpolate({ inputRange: [-1, 1], outputRange: [-u, u] }) },
-    ],
-  };
-  const lidStyle = { transform: [{ scaleY: lid }] };
-  const closed = mood === 'finished' || mood === 'error';
-  // A keycap: a darker lip with the lit top face set into it, so Pip reads as one of Deck's keys.
+  // A blink every few seconds, at a period of its own so rows never blink together; a double blink when it needs you.
+  useEffect(() => {
+    blink.setValue(0);
+    if (still || !open) return undefined;
+    const shut = (v: number, ms: number) => Animated.timing(blink, { toValue: v, duration: ms, useNativeDriver: NATIVE });
+    const once = [shut(1, 50), Animated.delay(80), shut(0, 60)];
+    const period = 3800 + Math.random() * 2600;
+    const a = Animated.loop(Animated.sequence([Animated.delay(period), ...once, ...(st === 'wait' ? [Animated.delay(110), ...once] : [])]));
+    a.start();
+    return () => a.stop();
+  }, [st, still, open, blink]);
+
+  const u = size / 24; // one view-box unit
+  const body = bodyMotion(st, t, u);
+  const popStyle = { transform: [{ scale: pop.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0, 1.08, 1] }) }] };
+  // Thinking: the expression plays out over the neutral face (neutral 0-14% and 88-100%, the face 30-74%)
+  const exprOpacity = st === 'think' && !still ? t.interpolate({ inputRange: [0, 0.14, 0.3, 0.74, 0.88, 1], outputRange: [0, 0, 1, 1, 0, 0] }) : 1;
+  const z = st === 'idle' ? zAnchor(character) : null;
+
   return (
-    <View style={{ width: u, height: u, borderRadius: u * 0.3, backgroundColor: '#151517', boxShadow: '0 0 0 0.5px #000' }}>
+    <View style={{ width: size, height: size }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {/* the ground shadow stays put under the moving body */}
       <View
         style={{
           position: 'absolute',
-          left: u * 0.06,
-          right: u * 0.06,
-          top: u * 0.04,
-          bottom: u * 0.13,
-          borderRadius: u * 0.25,
-          backgroundColor: '#2C2C30',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.10)',
-          alignItems: 'center',
-          justifyContent: 'center',
+          left: (size * (1 - shadowWidth(character))) / 2,
+          width: size * shadowWidth(character),
+          top: 21.6 * u,
+          height: 2 * u,
+          borderRadius: size,
+          backgroundColor: 'rgba(0,0,0,0.5)',
         }}
-      >
-        <Animated.View style={[{ alignItems: 'center' }, look]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: u * 0.17, height: u * 0.2 }}>
-            <Animated.View style={[eye, closed ? null : lidStyle]} />
-            <Animated.View style={[eye, closed ? null : lidStyle]} />
-          </View>
-          <View style={[{ marginTop: u * 0.05 }, mouthStyle(mood, u, color)]} />
+      />
+      <Animated.View style={[{ position: 'absolute', inset: 0, transformOrigin: '50% 56%' }, popStyle]}>
+        <Animated.View style={[{ position: 'absolute', inset: 0, transformOrigin: '50% 94%' }, body]}>
+          {neutralFace ? <SvgXml xml={neutralFace} width={size} height={size} style={{ position: 'absolute' }} /> : null}
+          <Animated.View style={{ position: 'absolute', inset: 0, opacity: exprOpacity }}>
+            <SvgXml xml={face} width={size} height={size} />
+          </Animated.View>
+          {blinkFace ? (
+            <Animated.View style={{ position: 'absolute', inset: 0, opacity: blink }}>
+              <SvgXml xml={blinkFace} width={size} height={size} />
+            </Animated.View>
+          ) : null}
         </Animated.View>
-      </View>
+      </Animated.View>
+      {z ? <Zs size={size} x={z.x} y={z.y} t={t} still={still} /> : null}
     </View>
   );
 }
 
-/** Round eyes; closed happy arcs when finished, drooping halves on an error. */
-function eyeStyle(mood: Mood, u: number, color: string): ViewStyle {
-  const glow = mood === 'idle' ? undefined : `0 0 ${Math.round(u * 0.12)}px ${color}`;
-  const line = Math.max(1.2, u * 0.05);
-  switch (mood) {
-    case 'finished':
-      return { width: u * 0.17, height: u * 0.09, borderColor: color, borderTopWidth: line, borderLeftWidth: line, borderRightWidth: line, borderTopLeftRadius: u * 0.17, borderTopRightRadius: u * 0.17 };
-    case 'error':
-      return { width: u * 0.15, height: u * 0.075, backgroundColor: color, borderBottomLeftRadius: u * 0.15, borderBottomRightRadius: u * 0.15, boxShadow: glow };
-    case 'waiting':
-      return { width: u * 0.19, height: u * 0.19, borderRadius: u, backgroundColor: color, boxShadow: glow };
-    default:
-      return { width: u * 0.15, height: u * 0.15, borderRadius: u, backgroundColor: color, boxShadow: glow };
-  }
+/** Two clay Zs drifting up from a sleeping bot, half a loop apart. */
+function Zs({ size, x, y, t, still }: { size: number; x: number; y: number; t: Animated.Value; still: boolean }) {
+  const u = size / 24, box = 4 * u;
+  const one = (phase: Animated.AnimatedInterpolation<number>, key: string) => {
+    const style = still
+      ? { opacity: 0.9, transform: [{ translateX: 1.3 * u }, { translateY: -2.7 * u }, { scale: 0.8 }] }
+      : {
+          opacity: phase.interpolate({ inputRange: [0, 0.15, 0.75, 1], outputRange: [0, 1, 0.9, 0] }),
+          transform: [
+            { translateX: phase.interpolate({ inputRange: [0, 1], outputRange: [0, 2.6 * u] }) },
+            { translateY: phase.interpolate({ inputRange: [0, 1], outputRange: [0, -5.5 * u] }) },
+            { scale: phase.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1.05] }) },
+            { rotate: phase.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '10deg'] }) },
+          ],
+        };
+    return (
+      <Animated.View key={key} style={[{ position: 'absolute', left: x * size - 0.5 * u, top: y * size - 0.5 * u, width: box, height: box }, style]}>
+        <SvgXml xml={Z_XML} width={box} height={box} />
+      </Animated.View>
+    );
+  };
+  const second = t.interpolate({ inputRange: [0, 0.5, 0.5001, 1], outputRange: [0.5, 1, 0, 0.5] });
+  const first = t.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
+  return <>{still ? one(first, 'z1') : [one(first, 'z1'), one(second, 'z2')]}</>;
 }
 
-/** The mouth carries half the expression: flat, a sideways "hmm", an "o", a smile or a frown. */
-function mouthStyle(mood: Mood, u: number, color: string): ViewStyle {
-  const line = Math.max(1.2, u * 0.045);
-  const c = mood === 'idle' ? color : color + 'D9';
-  switch (mood) {
-    case 'thinking':
-      return { width: u * 0.1, height: line, borderRadius: line, backgroundColor: c, transform: [{ translateX: u * 0.06 }] };
-    case 'waiting':
-      return { width: u * 0.11, height: u * 0.11, borderRadius: u, borderWidth: line, borderColor: c };
-    case 'finished':
-      return { width: u * 0.22, height: u * 0.08, borderColor: c, borderBottomWidth: line, borderLeftWidth: line, borderRightWidth: line, borderBottomLeftRadius: u * 0.22, borderBottomRightRadius: u * 0.22 };
-    case 'error':
-      return { width: u * 0.2, height: u * 0.07, borderColor: c, borderTopWidth: line, borderLeftWidth: line, borderRightWidth: line, borderTopLeftRadius: u * 0.2, borderTopRightRadius: u * 0.2 };
-    case 'running':
-      return { width: u * 0.18, height: line, borderRadius: line, backgroundColor: c };
+/** The body's motion for a state, as keyframes on the state's loop. Origin: where the bot sits on the ground. */
+function bodyMotion(st: ClayState, t: Animated.Value, u: number) {
+  const k = (input: number[], output: number[]) => t.interpolate({ inputRange: input, outputRange: output });
+  switch (st) {
+    case 'wait': {
+      // a jump: squash, up, land, settle (clay-jump)
+      const i = [0, 0.5, 0.6, 0.72, 0.84, 0.92, 1];
+      return { transform: [{ translateY: k(i, [0, 0, 0, -3.6 * u, 0, 0, 0]) }, { scaleX: k(i, [1, 1, 1.14, 0.92, 1.14, 0.97, 1]) }, { scaleY: k(i, [1, 1, 0.84, 1.1, 0.84, 1.04, 1]) }] };
+    }
+    case 'err': {
+      // a sigh: a breath in, then it sinks a little into the ground, holds and recovers (clay-sigh)
+      const i = [0, 0.1, 0.3, 0.5, 0.6, 0.74, 0.94, 1];
+      return {
+        transform: [
+          { translateY: k(i, [0, 0, -0.4 * u, 0, 0, 0, 0, 0]) },
+          { rotate: t.interpolate({ inputRange: i, outputRange: ['0deg', '0deg', '0deg', '-1.2deg', '0.8deg', '0deg', '0deg', '0deg'] }) },
+          { scaleX: k(i, [1, 1, 0.985, 1.07, 1.06, 1.05, 1, 1]) },
+          { scaleY: k(i, [1, 1, 1.025, 0.91, 0.92, 0.93, 1, 1]) },
+        ],
+      };
+    }
+    case 'idle':
+      // asleep: tipped over a little, breathing slowly (clay-sleep)
+      return { transform: [{ rotate: '-7deg' }, { scaleX: k([0, 0.5, 1], [1.015, 1, 1.015]) }, { scaleY: k([0, 0.5, 1], [0.985, 1, 0.985]) }] };
+    case 'done':
+      // finished: sitting up a little, held
+      return { transform: [{ translateY: -0.4 * u }, { scaleX: 0.98 }, { scaleY: 1.02 }] };
     default:
-      return { width: u * 0.14, height: line, borderRadius: line, backgroundColor: c };
+      return null;
   }
 }

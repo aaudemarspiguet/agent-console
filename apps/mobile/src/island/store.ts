@@ -39,6 +39,8 @@ export interface Card {
   sub: string;
   /** Show this agent's icon instead of a badge ("<project> started"). */
   agent?: AgentId;
+  /** The session the card is about, to show its bot. */
+  session?: number;
 }
 
 /** Who a spoken or saved reply goes to: with a denial (V-3), or queued (V-4). */
@@ -715,6 +717,7 @@ class IslandStore {
       tone: 'neutral',
       glyph: 'plus',
       agent: NEW_SESSION.agent,
+      session: n,
       title: `${NEW_SESSION.project} started`,
       sub: `${AGENT_NAMES[NEW_SESSION.agent]} on the PC. ${where}`,
     };
@@ -831,7 +834,7 @@ class IslandStore {
         let card: Card | null = null;
         if (!known) {
           const where = n <= KEYS_PER_PAGE ? `It is on key ${n}.` : 'It is on page 2 of the list.';
-          card = { tone: 'neutral', glyph: 'plus', agent: now.agent, title: `${now.project} started`, sub: `${AGENT_NAMES[now.agent]} on the PC. ${where}` };
+          card = { tone: 'neutral', glyph: 'plus', agent: now.agent, session: n, title: `${now.project} started`, sub: `${AGENT_NAMES[now.agent]} on the PC. ${where}` };
         } else if (isWorking(before) && now.state === 'finished') {
           card = { tone: 'green', glyph: 'check', title: `${now.project} finished`, sub: 'Its turn has ended.' };
         } else if (isWorking(before) && now.state === 'error') {
