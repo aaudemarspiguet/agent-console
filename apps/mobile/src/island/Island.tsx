@@ -22,12 +22,19 @@ export const KEYS_START_WIDE = SCREEN_START + OPEN_WIDTH + KEYS_GAP;
  * transcript, a session, the effort view or a result. The keys slide aside and
  * narrow as it widens, and return as it narrows, so its widening is the alert
  * and the keys making room show what took over (option 1, chosen 2026-11-14).
- * It is always full height (brief 37). Width, height, corner and the keys all move together on the
- * prototype's 0.52 s cubic-bezier(.32, 1.28, .45, 1), on the JS driver: the
- * native driver cannot animate layout (React Native 0.88 docs, "Animations").
+ * It is always full height (brief 37). The width and the keys move together on one spring, on the JS
+ * driver (the native driver cannot animate layout; React Native 0.88 docs, "Animations").
+ *
+ * Squash and expand (the user, 2026-12-03: "a native iOS transition like expanding out with that rubbery fluid
+ * motion", and only that motion): the spring overshoots a little and settles, and the height gives a few points
+ * as the width surges, then springs back, like iOS's own island. The spring keeps the speed it has when the view
+ * changes mid-movement, so a quick change bends the motion instead of restarting it. The content, the corner
+ * and everything else are as they were.
  */
-const MOVE_MS = 520;
-const MOVE_EASING = Easing.bezier(0.32, 1.28, 0.45, 1);
+/** Response 0.5 s, damping 0.62: about 8% overshoot, settled in about half a second (the old prototype's 0.52 s). */
+const SPRING = { stiffness: 158, damping: 15.6, mass: 1 };
+/** The height's kick as the width changes, in points a second: a dip of about 5 points. */
+const SQUASH = 130;
 
 /**
  * The screen is always full height (brief 37, K-7) and its corner runs parallel to the display's own:
@@ -75,13 +82,20 @@ export function useScreenMotion(s: IslandState, still: boolean): ScreenMotion {
     wide: new Animated.Value(first.wide),
   }).current;
   const t = target(s.view);
+  const last = useRef(first.wide);
   useEffect(() => {
-    const run = (value: Animated.Value, toValue: number) =>
-      Animated.timing(value, { toValue, duration: still ? 10 : MOVE_MS, easing: MOVE_EASING, useNativeDriver: false });
-    const all = Animated.parallel([run(values.height, t.height), run(values.radius, t.radius), run(values.wide, t.wide)]);
-    all.start();
-    return () => all.stop();
-  }, [values, t.height, t.radius, t.wide, still]);
+    const before = last.current;
+    last.current = t.wide;
+    if (still) {
+      values.wide.setValue(t.wide);
+      values.height.setValue(t.height);
+      return;
+    }
+    if (before === t.wide) return;
+    // A spring started on a moving value takes over its speed, so it is not stopped first.
+    Animated.spring(values.wide, { ...SPRING, toValue: t.wide, useNativeDriver: false }).start();
+    Animated.spring(values.height, { ...SPRING, toValue: t.height, velocity: t.wide > before ? -SQUASH : SQUASH * 0.6, useNativeDriver: false }).start();
+  }, [values, t.wide, t.height, still]);
   return values;
 }
 

@@ -3,39 +3,33 @@ import type { KeyId } from '@deck/protocol';
 import { useCameraSide } from './useCameraSide';
 import { EFFORT_LEVELS } from './island/demo';
 import { Island, useReduceMotion, useScreenMotion } from './island/Island';
-import { isNarrow } from './island/views';
+import { NARROW_WIDTH, OPEN_WIDTH } from './island/views';
 import { island, useIsland } from './island/store';
 import { characterFor } from './island/characters';
 import { SCENE_VIEW } from './island/scenes';
 import { T } from './island/tokens';
 import type { SessionLight } from './lights';
 import { mirrored, PLATE, plateKeys, stripBox } from './deck/geometry';
-import { PlateKey, type PlateArt } from './deck/PlateKey';
+import { PlateKey, span, Stretch } from './deck/PlateKey';
+import { ART, OPENING, SLAB, STRIP_ART } from './deck/art';
 import { EffortStrip } from './deck/EffortStrip';
 import type { Rhythm } from './deck/rhythm';
 
 /**
- * The deck in the 3D render's look (handoff T19, brief versions 35 to 37): the plate is the satin slab rendered
- * once from design/render/deck3d.html (assets/plate), with the island in its opening, the keys cut from the
- * render so they travel when pressed, etched Allo legends, each number key lit from under its cap in its bot's
- * colour with its state's rhythm, and the effort strip. The Link and Request lights are gone (A-8).
+ * The deck in the 3D render's look (handoff T19, brief versions 35 to 37): the satin slab (one flat colour in the
+ * render) with the screen's opening, the wells and the keys laid on it from the render's art, cut in slices so
+ * they can change size (design/mockups/key-slices.py). The keys travel when pressed, carry etched Allo legends,
+ * and each number key is lit from under its cap in its bot's colour with its state's rhythm. The Link and
+ * Request lights are gone (A-8).
+ *
+ * When the screen widens, the opening grows with it and every key slides and narrows on the same spring, all in
+ * one movement, and they give the room back as it narrows (K-7; the old prototype's "keys make room", which the
+ * user asked for back on 2026-12-03 in place of crossfading two plate pictures).
  *
  * Everything is laid out in plate points (874 x 402, the iPhone 17 in landscape) and scaled to the window, so
- * the keys sit exactly on the render's wells. The render has the camera on the left; with the camera on the
- * right the plate is mirrored and the island moves to that side.
+ * the keys sit exactly where the render put them. The render has the camera on the left; with the camera on the
+ * right the art is mirrored and the island moves to that side.
  */
-const ART: Record<'narrow' | 'wide', PlateArt> = {
-  narrow: {
-    plate: require('../assets/plate/narrow.png'),
-    glowCap: require('../assets/plate/narrow-glow-cap.png'),
-    glowSpill: require('../assets/plate/narrow-glow-spill.png'),
-  },
-  wide: {
-    plate: require('../assets/plate/wide.png'),
-    glowCap: require('../assets/plate/wide-glow-cap.png'),
-    glowSpill: require('../assets/plate/wide-glow-spill.png'),
-  },
-};
 const KEYS = { narrow: plateKeys(false), wide: plateKeys(true) };
 const STRIP = stripBox();
 
@@ -57,15 +51,32 @@ export function Deck() {
   const motion = useScreenMotion(s, still);
   const lights = island.lights();
   const scale = Math.min(window.width / PLATE.w, window.height / PLATE.h);
-  const narrowNow = isNarrow(s.view);
 
-  // The keys beside the narrow screen and beside the wide one, crossfading as the screen widens (K-7).
-  const keySet = (which: 'narrow' | 'wide') => {
-    const active = (which === 'narrow') === narrowNow;
-    const opacity = which === 'wide' ? motion.wide : motion.wide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
-    return (
-      <Animated.View key={which} style={[StyleSheet.absoluteFill, { opacity }]} pointerEvents={active ? 'box-none' : 'none'}>
-        {KEYS[which].map((k) => {
+  const opening = span(
+    motion.wide,
+    { x: OPENING.x, y: OPENING.y, w: OPENING.w, h: OPENING.h },
+    { x: OPENING.x, y: OPENING.y, w: OPENING.w + OPEN_WIDTH - NARROW_WIDTH, h: OPENING.h },
+    flip,
+  );
+  const strip = mirrored(STRIP_ART, flip);
+
+  return (
+    <View style={styles.page}>
+      <Pressable
+        // A tap on the plate outside the keys leaves a session view (K-5).
+        onPress={island.tapOutside}
+        accessible={false}
+        style={[styles.plate, { left: (window.width - PLATE.w) / 2, top: (window.height - PLATE.h) / 2, transform: [{ scale }] }]}
+      >
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: opening.x, width: opening.w, top: OPENING.y, height: OPENING.h }}>
+          <Stretch art={ART.opening} flip={flip} />
+        </Animated.View>
+        <Image
+          source={ART.strip}
+          fadeDuration={0}
+          style={[styles.art, { left: strip.x, top: strip.y, width: strip.w, height: strip.h }, flip && styles.flip]}
+        />
+        {KEYS.narrow.map((k, i) => {
           const session = k.num ? s.sessions[k.num] : null;
           const light = lights.sessions[k.id];
           const rhythm: Rhythm | null = session ? (light ? RHYTHM[light] : 'idle') : null;
@@ -73,7 +84,8 @@ export function Deck() {
             <PlateKey
               key={k.id}
               k={k}
-              art={ART[which]}
+              kw={KEYS.wide[i]}
+              wide={motion.wide}
               flip={flip}
               colour={session ? characterFor(s.sessions, k.num!)?.K.color : undefined}
               rhythm={rhythm}
@@ -85,24 +97,6 @@ export function Deck() {
             />
           );
         })}
-      </Animated.View>
-    );
-  };
-
-  return (
-    <View style={styles.page}>
-      <Pressable
-        // A tap on the plate outside the keys leaves a session view (K-5).
-        onPress={island.tapOutside}
-        accessible={false}
-        style={[styles.plate, { left: (window.width - PLATE.w) / 2, top: (window.height - PLATE.h) / 2, transform: [{ scale }] }]}
-      >
-        <View style={[StyleSheet.absoluteFill, flip && styles.flip]} pointerEvents="none">
-          <Image source={ART.narrow.plate} style={styles.art} fadeDuration={0} />
-          <Animated.Image source={ART.wide.plate} style={[styles.art, { opacity: motion.wide }]} fadeDuration={0} />
-        </View>
-        {keySet('narrow')}
-        {keySet('wide')}
         <EffortStrip
           box={mirrored(STRIP, flip)}
           active={island.wheelActive()}
@@ -120,19 +114,16 @@ export function Deck() {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: T.color.plate.slab,
+    backgroundColor: SLAB,
   },
   plate: {
     position: 'absolute',
     width: PLATE.w,
     height: PLATE.h,
+    backgroundColor: SLAB,
   },
   art: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    width: PLATE.w,
-    height: PLATE.h,
   },
   flip: {
     transform: [{ scaleX: -1 }],
