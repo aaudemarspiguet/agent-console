@@ -73,10 +73,9 @@ const MARK_STROKE = +(T.type.stem[MN.weight] * MN.size / MK.glyph * 24).toFixed(
 // padding predates the page dots and left too much space above the title), so the title row starts there.
 const LIST_ROW_X = 4, LIST_PAD = { right: 12, bottom: 18 }; LIST_PAD.top = LIST_PAD.right + LIST_ROW_X;
 const VIEW_PAD_TOP = 22;
-const TITLE_ROW_H = Math.max(T.type.island.listTitle.lineHeight, T.layout.mark.size);
-// the page dots sit as far from the screen's bottom edge as the title's ink (its cap top) is from the top edge (the user, 2026-12-03)
-// (the title is centred on its row against the corner marks, so a mark taller than its line pushes it down)
-const TITLE_INK_TOP = +(LIST_PAD.top + (TITLE_ROW_H - T.type.island.listTitle.lineHeight) / 2 + (T.type.island.listTitle.lineHeight - CAPH * T.type.island.listTitle.size) / 2).toFixed(2);
+const TITLE_ROW_H = Math.max(T.type.island.title.lineHeight, T.layout.mark.size);
+// the page dots are tucked against the bottom edge (the user, 2026-12-03): centred in the list's bottom padding, below the content
+const DOTS = T.layout.dots, DOTS_BOTTOM = (LIST_PAD.bottom - DOTS.size) / 2;
 // opening a session: the chosen row's bot travels from its list place to the header's (row centre to header centre)
 const MOTION_TITLE = LIST_PAD.top + TITLE_ROW_H + 6 + T.layout.row.h / 2 - (VIEW_PAD_TOP + T.bot.size / 2);
 const OPEN_BOX_TOP = VIEW_PAD_TOP + T.bot.size + 12 + T.type.island.sub.lineHeight + 8;
@@ -204,7 +203,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .bot{flex:none;display:block}
 .xh{display:flex;align-items:center;gap:10px;flex:none}
 .xt{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-.big{${font(TY.title)}}.big.lt{${font(TY.listTitle)}}
+.big{${font(TY.title)}}
 .xh .big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub{${font(TY.sub)};color:${I.textSecondary}}
 .xsub{padding:12px 4px 8px;${font(TY.sub)};color:${I.textSecondary};display:flex;align-items:center;gap:6px}
@@ -215,8 +214,8 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .code{font-family:${T.type.mono};${font(TY.code)};overflow-wrap:anywhere}
 .say{${font(TY.say)}}
 .foot{display:flex;align-items:center;gap:6px;${font(TY.foot)};color:${I.textSecondary};flex:none}
-.pd{width:6px;height:6px;border-radius:50%;background:rgba(235,235,245,.3)}
-.dots{position:absolute;left:50%;transform:translateX(-50%);bottom:${TITLE_INK_TOP}px;display:flex;gap:5px}
+.pd{width:${DOTS.size}px;height:${DOTS.size}px;border-radius:50%;background:rgba(235,235,245,.3)}
+.dots{position:absolute;left:50%;transform:translateX(-50%);bottom:${DOTS_BOTTOM}px;display:flex;gap:${DOTS.gap}px}
 .lvl{display:flex;align-items:center;${pad(OPT)};border-radius:${OPT.r}px;${font(TY.row)};flex:none}.lvl.on{background:rgba(255,255,255,.14)}.lvl.dim{color:${I.textSecondary}}.lvl .tag{margin-left:auto;${font(TY.status)};color:${I.textSecondary}}
 .opt.ic{${pad(OPT, { start: true, end: true })}}
 .bdg{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
@@ -309,7 +308,7 @@ const use = (pct, label, d = 30, sw = 3.5) => {
 // neater space): a mark centred on the corner's centre line keeps the same gap to the curve as to the top edge, so it
 // is never tucked into the curve. Right inset of the last mark = corner radius - half a mark.
 const MARKS_RIGHT = SCREEN_R - MARK / 2;
-const titleRow = (title) => `      <div style="display: flex; align-items: center; padding: 0 ${MARKS_RIGHT - LIST_PAD.right}px 6px ${LIST_ROW_X}px; flex: none"><span class="big lt" style="flex-grow: 1">${title}</span>${marks(62, 'Closest limit: Claude Code, 62% of its 5-hour window')}</div>`;
+const titleRow = (title) => `      <div style="display: flex; align-items: center; padding: 0 ${MARKS_RIGHT - LIST_PAD.right}px 6px ${LIST_ROW_X}px; flex: none"><span class="big" style="flex-grow: 1">${title}</span>${marks(62, 'Closest limit: Claude Code, 62% of its 5-hour window')}</div>`;
 // open: a frame part-way through opening a session (the user, 2026-12-03): while the screen widens like a window
 // being resized, the other rows fade, the chosen row slides up to the top row, and its action box slides up from
 // under the screen's bottom edge. t is how far along (0 to 1); box is the box's html.

@@ -48,7 +48,7 @@ The light is a soft glow rendered under the glass (`plate/*-lit.png` from `deck3
 ## Geometry
 
 - Screen 874 × 402 (iPhone 17, landscape). Island at x 14, 18 from the top and bottom (366 tall). Half-height results: 320 × 170, centred, corner 36.
-- Camera side: content starts 44 points into the screen (cutout 37 + 7). Nothing is placed beside the camera. The link glyph (a monitor for this PC, a cloud for a cloud link, 12 points in a 20-point disc at 12% white) and the usage ring (20) sit side by side, 8 apart, at the end of the first line in the top right-hand corner. Rows sort: waiting, working, finished and error, asleep, unassigned. Asleep rows use `island.textSecondary` at weight 500; an unassigned row has a 32-point dashed ring (1.5, 28% white) and its text at 30% white. No row numbers; the list is titled "Pips". A working row shows only its step, one line, in -ing form.
+- Camera side: content starts 44 points into the screen (cutout 37 + 7). Nothing is placed beside the camera. The link glyph (a monitor for this PC, a cloud for a cloud link, 15 points in a 26-point disc at 12% white) and the usage ring (26) sit side by side, 8 apart, at the end of the first line in the top right-hand corner. Rows sort: waiting, working, finished and error, asleep, unassigned. Asleep rows use `island.textSecondary` at weight 500; an unassigned row has a 32-point dashed ring (1.5, 28% white) and its text at 30% white. No row numbers; the list is titled "Pips". A working row shows only its step, one line, in -ing form.
 - Key grid: 5 × 4, 10-point gaps, from y 18 to 384 (the island's margins), and from x 268 (narrow) or 348 (wide) to 812.
 - Cap: 3 points in from its well at the top and sides, 6 at the bottom; well corner 13.
 
@@ -75,7 +75,7 @@ A phone with another display corner gets its own screen corner from the same ins
 
 ### Corner marks match
 
-The link glyph and the usage ring (`layout.mark`) are one size (20), one colour (`color.island.mark`) and one weight: the glyph's stroke is the ring number's stem (`type.stem`, Allo measured in Chrome: 0.08 em at 400, 0.10 at 500, 0.11 at 600), so at 11/600 it is 1.94 viewBox units on a 15-point glyph. The number is centred on its cap height (`text-box: trim-both cap alphabetic`; in the app, offset by half of ascender minus cap height), so its digits sit level with the glyph's centre (the user, 2026-12-03: the 62 sat off centre, white and heavier-looking than the glyph).
+The link glyph and the usage ring (`layout.mark`) are one size (26), one colour (`color.island.mark`) and one weight: the glyph's stroke is the ring number's stem (`type.stem`, Allo measured in Chrome: 0.08 em at 400, 0.10 at 500, 0.11 at 600), so at 11/600 it is 1.94 viewBox units on a 15-point glyph. The number is centred on its cap height (`text-box: trim-both cap alphabetic`; in the app, offset by half of ascender minus cap height), so its digits sit level with the glyph's centre (the user, 2026-12-03: the 62 sat off centre, white and heavier-looking than the glyph).
 
 ### Exits finish
 

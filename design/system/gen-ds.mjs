@@ -92,7 +92,6 @@ const tokens = {
       ] },
       { name: 'Island', family: 'sans', styles: [
         tyStyle('island-title', TI.title, { sample: 'Users API migration', usage: 'A session’s name and screen titles such as Layout.' }),
-        tyStyle('island-list-title', TI.listTitle, { sample: 'Pips', usage: 'The list’s and Settings’ title: smaller, so the top row stays quiet.' }),
         tyStyle('island-say', TI.say, { sample: 'Use the staging database instead.', usage: 'What was said or will be sent, in a box.' }),
         tyStyle('island-row', TI.row, { sample: 'Running tests', usage: 'A session row: the step, or the title at rest. One line.' }),
         { ...tyStyle('island-body', TI.body), family: 'mono', sample: 'Running the tests now to check nothing else broke', usage: 'What the agent wrote: its last message in a session view, a finished turn. Mono, like commands.' },
@@ -255,7 +254,7 @@ Provide the view: the list, a request, listening, a transcript, a session, a res
 Swipe the list to reach it; the dots at the bottom are centred on the island. There is no separate settings screen and no Add a Key sheet.`,
   Marks: `The corner marks: the link glyph and the usage ring, side by side at the end of the island's first line.
 
-Provide the link (a monitor for sessions on this PC) and the closest usage limit as a percentage. Both are \`mark\` (20) and \`island-mark\` in colour; the glyph's stroke equals the number's stem, so they read as one weight. The number is centred on its cap height.`,
+Provide the link (a monitor for sessions on this PC) and the closest usage limit as a percentage. Both are \`mark\` (26) and \`island-mark\` in colour; the glyph's stroke equals the number's stem, so they read as one weight. The number is centred on its cap height.`,
   Controls: `Controls on the island: button, chip, field and text box.
 
 Each control is a text style plus \`control-pad\` (half an M of that text); everything else is derived. Side padding = vertical padding + (line height - cap height) / 2. Height = line height + 2 x vertical padding. An icon is a square one line-height tall with the vertical padding on every side. A pill's corner is half its height; a border counts inside the padding. Never type a control's height, padding or icon size.`,
