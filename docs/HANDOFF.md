@@ -621,10 +621,10 @@ The user wants to use Deck daily while it is being built. T14 and T15 make that 
 - **The agent's log (2026-12-03):** it prints each prompt, then at the end of the turn the tool count and the first six lines of Claude's reply, instead of a line per state change (`DECK_LOG_STATES=1` brings those back); every line is cut to the terminal's width.
 - **Needs a new development build?** Probably not: expo-speech-recognition and its config plugin (permission texts in `app.json`) were in the build since 2026-11-13. If the phone says "Voice works on the phone", the build lacks it.
 
-### T17. The effort wheel, live (planned)
+### T17. The effort wheel, live (planned; issue #17)
 - The PC agent changes a session's effort by typing into its console as T9 proved (E-3 to E-7): `/effort`, then the arrow keys and `s`, never Enter; stash and restore any draft; wait for the prompt box to go still; confirm from the screen and later hooks; otherwise "Not changed". See `spike/console-typing` and the brief's "Tested on this PC". The strip's glow follows E-6 with real sessions (it replaced the wheel's light; see T19).
 
-### T18. Live Activity updates while Deck is in the background (planned)
+### T18. Live Activity updates while Deck is in the background (planned; issue #19)
 - The PC agent pushes Live Activity updates through Apple's push service, so the real island stays current while Deck is suspended (K-12, S7). Needs an APNs key from the user's Apple Developer account, `enablePushNotifications` in the expo-widgets plugin (a new build), and the activity's push token sent to the agent over the link. No project server.
 
 ### T19. The device look from the 3D render (design settled in part 2026-12-03; not in the app)
@@ -647,6 +647,36 @@ Layout mode (K-6), the PC tray agent proper (a tray icon and a window, A-1 and R
 - **Asked (the user, 2026-12-03):** keep the 3D deck, solid keys and every component's style as in EAS update 383a61fa (commit 7bff975); fix the screen at the smaller size; change screens with a drum roll; rest the active agent's pip half hidden at the screen's bottom edge ("drum roll peek"); drop the header pip. No camera pill, no new lights or tint, nothing on press-and-hold.
 - **Built:** `Deck.tsx` draws one plate picture (`assets/plate/narrow*.png`) and one key set (`plateKeys()` in `deck/geometry.ts`); the wide plate pictures, the second key set and their crossfade are gone. `island/Island.tsx` is fixed at 240 by 366; a change of view or subject (`screenKey`) rolls the old content up and out (200 ms) while the new rolls in from below and clicks back (240 ms), the outgoing copy frozen as it was. `RestingPip` shows the agent `focusOf` names (the request's, selected, talk or transcript target, card's; none on the list or pairing), ducks the old one and pops the new one (keyframes from the mockup, sizes in `PIP` in `views.tsx`); it is removed only once out of sight. `views.tsx`: the header has no pip, views keep 34 points under their content for the pip (pairing keeps 18), session, transcript and result boxes scroll, and the link mark's demo long press is removed. Reduce Motion skips the roll and the pop.
 - **Kept as it was:** `layout.island.wide` stays in `design/system/tokens.json` because the design-system and board generators still draw it; the app no longer uses it. The design system's README and Deck notes still describe the widening and need the same update.
+
+## Plan: tracked issues (2026-12-03)
+
+Every gap between the app and brief 37, the open tasks above and what the owner asked for in chat is a GitHub issue (label `brief-37`; `later` for later releases). Work through them in this order; tick a line when its issue closes.
+
+**Now (small, on the phone app):**
+- [ ] #12 Remove the hint lines from the island (K-7)
+- [ ] #9 Corner radii: continuous corners and concentric controls (items 3 to 5; 1 and 2 fixed in PR #11)
+- [ ] #13 Settings as the list's last page: Keys and PC (K-5, C-1)
+- [ ] #24 Docs and design-system README still describe the widening screen (T20)
+- [ ] #28 Which screen lost the dots and swipe? (waits on the owner)
+
+**Next (phone and PC together):**
+- [ ] #25 Test the live link end to end on the iPhone
+- [ ] #14 Layout mode (K-6, K-10, R-1, SC-4)
+- [ ] #15 Usage ring and the status-line reader (K-13, U-1 to U-3; ask before touching ~/.claude/settings.json)
+- [ ] #17 Effort strip, live (T17, E-1 to E-7)
+- [ ] #18 Compact and Clear keys (SC-1 to SC-4; after #17 and #14)
+- [ ] #16 Start a session from an empty number key (A-2, Spawn1 to Spawn3)
+- [ ] #20 Revoke a paired phone on the PC (C-3)
+
+**Needs the owner first:**
+- [ ] #19 Live Activity updates in the background (T18, K-12; needs an APNs key from the Apple Developer account)
+
+**Later:**
+- [ ] #21 PC tray agent (C-5, A-1, R-1; open decision: its language)
+- [ ] #22 More agents through adapters (A-9 to A-13)
+- [ ] #23 Pair more than one PC
+- [ ] #26 Run the PC side in the cloud, "cloud pips" (needs a brief change: N-1, N-3)
+- [ ] #27 Explore a silver slab look
 
 ## Open decisions
 

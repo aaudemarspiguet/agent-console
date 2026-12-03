@@ -57,13 +57,15 @@ What changed in the design (all decided by the owner on 2026-12-03):
 
 Work in `apps/mobile/src/island` (`Island.tsx`, `views.tsx`, `parts.tsx`, `store.ts`, `scenes.ts`) and `apps/mobile/src/Deck.tsx` / `Key.tsx` for layout mode. Read sizes from `design/system/tokens.json`, not from memory. In order:
 
-1. Remove the half-height state from `Island.tsx`; show results in place at full height.
-2. Effort view as the five-level list.
-3. Row text per item 3 above; list spacing per item 4.
-4. The open/close movement (transforms and opacity only, native driver; nothing removed mid-animation).
-5. Settings as the list's last page; pairing reached from it.
-6. Layout mode drag and drop with the real key look; remove the Add a Key sheet.
-7. Remove hint lines; Allo everywhere with mono for agent output; tool calls inside the session box.
+1. Remove the half-height state from `Island.tsx`; show results in place at full height. (Done.)
+2. Effort view as the five-level list. (Done.)
+3. Row text per item 3 above; list spacing per item 4. (Done.)
+4. The open/close movement. (Superseded: the screen is fixed and changes views with the drum roll, T20; docs in #24.)
+5. Settings as the list's last page; pairing reached from it. (#13)
+6. Layout mode drag and drop with the real key look; remove the Add a Key sheet. (#14)
+7. Remove hint lines (#12); Allo everywhere with mono for agent output and tool calls inside the session box (done).
+
+The full list of open work, in order, is the plan in `docs/HANDOFF.md` ("Plan: tracked issues"), one GitHub issue each.
 
 Check each against the matching board in a browser before saying it matches (see T2 in `docs/HANDOFF.md`).
 
