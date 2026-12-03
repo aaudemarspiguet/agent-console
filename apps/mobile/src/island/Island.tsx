@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet } from 'react-native';
 import type { Side } from '../useCameraSide';
 import { island, type IslandState, type View as IslandView } from './store';
-import { FULL_HEIGHT, HALF_HEIGHT, isHalf, isNarrow, NARROW_WIDTH, OPEN_WIDTH, OpenView } from './views';
+import { HEIGHT, isNarrow, NARROW_WIDTH, OPEN_WIDTH, OpenView } from './views';
+import { SCREEN_R } from './tokens';
 
 /** The width of the iPhone 17's camera cutout in landscape (handoff T1). */
 export const CUTOUT_WIDTH = 37;
@@ -21,8 +22,7 @@ export const KEYS_START_WIDE = SCREEN_START + OPEN_WIDTH + KEYS_GAP;
  * transcript, a session, the effort view or a result. The keys slide aside and
  * narrow as it widens, and return as it narrows, so its widening is the alert
  * and the keys making room show what took over (option 1, chosen 2026-11-14).
- * Results and the effort view are also half height, 170, which still covers
- * the island. Width, height, corner and the keys all move together on the
+ * It is always full height (brief 37). Width, height, corner and the keys all move together on the
  * prototype's 0.52 s cubic-bezier(.32, 1.28, .45, 1), on the JS driver: the
  * native driver cannot animate layout (React Native 0.88 docs, "Animations").
  */
@@ -30,18 +30,9 @@ const MOVE_MS = 520;
 const MOVE_EASING = Easing.bezier(0.32, 1.28, 0.45, 1);
 
 /**
- * The full-height screen's corners run parallel to the display's own (the user,
- * 2026-11-14): the iPhone 17's display corner is reported as 62 points, a
- * continuous curve (UIScreen's private `_displayCornerRadius`, as collected by
- * the ScreenCorners project; Apple publishes no figure). The screen sits 12
- * points from the top and bottom and 13.5 from the camera edge, so a parallel
- * corner is 62 - 12.5 = 49.5, drawn with the same continuous curve. The
- * half-height screen sits far from the display's corners, so it keeps its own.
+ * The screen is always full height (brief 37, K-7) and its corner runs parallel to the display's own:
+ * concentric with the 62-point display corner across the screen's insets (design/system/tokens.json).
  */
-const DISPLAY_CORNER = 62;
-const SCREEN_GAP = 12.5;
-const FULL_RADIUS = DISPLAY_CORNER - SCREEN_GAP;
-const HALF_RADIUS = 36;
 
 /** Reduce Motion: movement becomes near-instant and the loops stop. */
 export function useReduceMotion(): boolean {
@@ -62,8 +53,8 @@ export function useReduceMotion(): boolean {
 
 function target(view: IslandView | null) {
   return {
-    height: isHalf(view) ? HALF_HEIGHT : FULL_HEIGHT,
-    radius: isHalf(view) ? HALF_RADIUS : FULL_RADIUS,
+    height: HEIGHT,
+    radius: SCREEN_R,
     wide: isNarrow(view) ? 0 : 1,
   };
 }
@@ -151,7 +142,7 @@ export function Island({ s, side, inset, plateHeight, motion, still }: IslandPro
   // height, so `top: '50%'` put the island 19 points too high on the phone.
   const top = Animated.multiply(Animated.subtract(plateHeight, motion.height), 0.5);
   const width = motion.wide.interpolate({ inputRange: [0, 1], outputRange: [NARROW_WIDTH, OPEN_WIDTH] });
-  const contentHeight = isHalf(shown) ? HALF_HEIGHT : FULL_HEIGHT;
+  const contentHeight = HEIGHT;
   const contentWidth = isNarrow(shown) ? NARROW_WIDTH : OPEN_WIDTH;
   const contentTop = Animated.multiply(Animated.subtract(motion.height, contentHeight), 0.5);
 

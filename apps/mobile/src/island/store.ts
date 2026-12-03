@@ -31,7 +31,10 @@ export type View = 'pair' | 'list' | 'request' | 'session' | 'listening' | 'tran
 export type Tone = 'green' | 'red' | 'blue' | 'amber' | 'neutral';
 export type BadgeGlyph = 'check' | 'checks' | 'cross' | 'up' | 'undo' | 'bang' | 'plus' | 'mic' | 'pause';
 
-/** A half-height card: a result, an event or a hint. */
+/**
+ * A result, an event or a hint. Shown in place at full height (brief 37, the user 2026-12-03:
+ * no half-height card): under the session's header when it has one, with what was answered or sent.
+ */
 export interface Card {
   tone: Tone;
   glyph: BadgeGlyph;
@@ -39,8 +42,10 @@ export interface Card {
   sub: string;
   /** Show this agent's icon instead of a badge ("<project> started"). */
   agent?: AgentId;
-  /** The session the card is about, to show its bot. */
+  /** The session the card is about, to show its header. */
   session?: number;
+  /** What was answered or sent, shown in its box under the result line. */
+  box?: { text: string; kind: 'code' | 'say' };
 }
 
 /** Who a spoken or saved reply goes to: with a denial (V-3), or queued (V-4). */
@@ -76,6 +81,8 @@ export const ANSWER_DELAY_MS = 600;
 export const KEYS_PER_PAGE = 6;
 /** The quiet moment after the wheel stops before the change is sent (E-3). Not decided in the brief. */
 const EFFORT_SEND_MS = 900;
+/** How long a result stays before the island goes back to the list (K-7: about two seconds). */
+const RESULT_MS = 2000;
 
 const isWorking = (s: Session | null | undefined) => !!s && (s.state === 'running' || s.state === 'thinking');
 const LIVE = SOURCE === 'live';
@@ -383,14 +390,15 @@ class IslandStore {
       session.log.push(kind === 'deny' ? `Denied ${req.tool}: ${first}` : `${req.tool}: ${first}`);
     }
     const name = this.name(req.session);
+    const about = { session: req.session, box: { text: req.body, kind: 'code' as const } };
     s.card =
       kind === 'allow'
-        ? { tone: 'green', glyph: 'check', title: 'Allowed', sub: `${name} is running it now` }
+        ? { tone: 'green', glyph: 'check', title: 'Allowed', sub: `${name} is running it now`, ...about }
         : kind === 'alwaysAllow'
-          ? { tone: 'green', glyph: 'checks', title: 'Always allowed', sub: `${req.tool} for ${name}, this session` }
-          : { tone: 'red', glyph: 'cross', title: 'Denied', sub: `${name} will try another way` };
+          ? { tone: 'green', glyph: 'checks', title: `Always allowed for ${req.tool}`, sub: `${req.tool} for ${name}, this session`, ...about }
+          : { tone: 'red', glyph: 'cross', title: 'Denied', sub: `${name} will try another way`, ...about };
     if (s.selected === req.session) s.selected = null;
-    this.show('result', { auto: 1500 });
+    this.show('result', { auto: RESULT_MS });
   }
 
   /** Who a reply would go to now, or a hint saying why there is no one. */
@@ -547,6 +555,7 @@ class IslandStore {
       }
     }
     s.transcript = null;
+    const sent = { session: n, box: { text: tr.text, kind: 'say' as const } };
     if (tr.target.kind === 'reply') {
       const requestId = tr.target.requestId;
       s.queue = s.queue.filter((r) => r.id !== requestId);
@@ -554,17 +563,17 @@ class IslandStore {
         session.state = 'running';
         session.log.push('Your reply was delivered with the denial');
       }
-      s.card = { tone: 'blue', glyph: 'up', title: 'Reply sent', sub: `Denied, and ${name} has your reply` };
+      s.card = { tone: 'blue', glyph: 'up', title: 'Denied with your reply', sub: `Denied, and ${name} has your reply`, ...sent };
     } else if (isWorking(session)) {
       // A second follow-up in the same turn adds to the first, as the PC does.
       session!.queued = session!.queued ? `${session!.queued}\n${tr.text}` : tr.text;
-      s.card = { tone: 'green', glyph: 'check', title: 'Follow-up queued', sub: `${name} gets it when its turn ends` };
+      s.card = { tone: 'green', glyph: 'check', title: 'Follow-up queued', sub: `${name} gets it when its turn ends`, ...sent };
     } else {
-      s.card = { tone: 'neutral', glyph: 'mic', title: 'Not sent', sub: `${name} stopped working. Type the prompt on your PC.` };
+      s.card = { tone: 'neutral', glyph: 'mic', title: 'Not sent', sub: `${name} stopped working. Type the prompt on your PC.`, ...sent };
     }
     // The session stays selected after a follow-up (board Reply 2 keeps the wheel lit).
     if (tr.target.kind === 'reply') s.selected = null;
-    this.show('result', { auto: 1700 });
+    this.show('result', { auto: RESULT_MS });
   }
 
   private cancelTranscript() {
@@ -653,13 +662,13 @@ class IslandStore {
     const name = session.project;
     if (e.to === e.from) return this.show('session');
     if (e.session === EFFORT_FAILS_ON) {
-      s.card = { tone: 'amber', glyph: 'bang', title: 'Not changed', sub: `${name} is still on ${EFFORT_LEVELS[e.from]}` };
+      s.card = { tone: 'amber', glyph: 'bang', title: 'Not changed', sub: `Still on ${EFFORT_LEVELS[e.from]}`, session: e.session };
     } else {
       session.effort = e.to;
-      s.card = { tone: 'green', glyph: 'check', title: `Effort: ${EFFORT_LEVELS[e.to]}`, sub: `${name}, from its next message` };
+      s.card = { tone: 'green', glyph: 'check', title: `Effort: ${EFFORT_LEVELS[e.to]}`, sub: 'From its next message', session: e.session };
     }
-    // The island closes about two seconds after the result (E-2).
-    this.show('result', { auto: 2000 });
+    // Back to the list about two seconds after the result (E-2).
+    this.show('result', { auto: RESULT_MS });
   }
 
   // ---------- demo events (temporary) ----------
@@ -698,10 +707,10 @@ class IslandStore {
     if (session.queued) {
       session.log.push('Your follow-up was delivered');
       session.queued = undefined;
-      card = { tone: 'blue', glyph: 'up', title: `${session.project} finished a turn`, sub: 'It has your follow-up now.' };
+      card = { tone: 'blue', glyph: 'up', title: 'Has your follow-up now', sub: 'Its turn ended and your follow-up went in.', session: n };
     } else {
       session.state = 'finished';
-      card = { tone: 'green', glyph: 'check', title: `${session.project} finished`, sub: 'Its turn has ended.' };
+      card = { tone: 'green', glyph: 'check', title: 'Finished', sub: 'Its turn has ended.', session: n, ...(session.reply ? { box: { text: session.reply, kind: 'say' as const } } : {}) };
     }
     if (this.canInterrupt()) this.flash(card, 2500);
     else this.emit();
@@ -718,7 +727,7 @@ class IslandStore {
       glyph: 'plus',
       agent: NEW_SESSION.agent,
       session: n,
-      title: `${NEW_SESSION.project} started`,
+      title: n <= KEYS_PER_PAGE ? `Started on key ${n}` : 'Started on page 2',
       sub: `${AGENT_NAMES[NEW_SESSION.agent]} on the PC. ${where}`,
     };
     if (this.canInterrupt()) this.flash(card, 2500);
@@ -834,11 +843,11 @@ class IslandStore {
         let card: Card | null = null;
         if (!known) {
           const where = n <= KEYS_PER_PAGE ? `It is on key ${n}.` : 'It is on page 2 of the list.';
-          card = { tone: 'neutral', glyph: 'plus', agent: now.agent, session: n, title: `${now.project} started`, sub: `${AGENT_NAMES[now.agent]} on the PC. ${where}` };
+          card = { tone: 'neutral', glyph: 'plus', agent: now.agent, session: n, title: n <= KEYS_PER_PAGE ? `Started on key ${n}` : 'Started on page 2', sub: `${AGENT_NAMES[now.agent]} on the PC. ${where}` };
         } else if (isWorking(before) && now.state === 'finished') {
-          card = { tone: 'green', glyph: 'check', title: `${now.project} finished`, sub: 'Its turn has ended.' };
+          card = { tone: 'green', glyph: 'check', title: 'Finished', sub: 'Its turn has ended.', session: n, ...(now.reply ? { box: { text: now.reply, kind: 'say' as const } } : {}) };
         } else if (isWorking(before) && now.state === 'error') {
-          card = { tone: 'red', glyph: 'cross', title: `${now.project} stopped on an error`, sub: 'Its turn ended on an API error.' };
+          card = { tone: 'red', glyph: 'cross', title: 'Errored', sub: 'Its turn ended on an API error.', session: n };
         }
         if (card && this.canInterrupt()) return this.flash(card, 2500);
         return this.emit();
@@ -890,7 +899,7 @@ class IslandStore {
         if (n === undefined) return;
         const session = s.sessions[n]!;
         session.queued = undefined;
-        const card: Card = { tone: 'blue', glyph: 'up', title: `${session.project} finished a turn`, sub: 'It has your follow-up now.' };
+        const card: Card = { tone: 'blue', glyph: 'up', title: 'Has your follow-up now', sub: 'Its turn ended and your follow-up went in.', session: n };
         if (this.canInterrupt()) return this.flash(card, 2500);
         return this.emit();
       }

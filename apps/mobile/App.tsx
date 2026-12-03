@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import { useKeepAwake } from 'expo-keep-awake';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Deck } from './src/Deck';
@@ -8,6 +9,7 @@ import { Materials } from './src/materials/Materials';
 import { startLive } from './src/link/live';
 import { startLiveActivity } from './src/liveActivity';
 import { startUpdates } from './src/updates';
+import { FONTS } from './src/island/tokens';
 
 /**
  * Which screen to show. 'deck' is the app. 'measure' is the measuring screen from
@@ -31,6 +33,10 @@ export default function App() {
   useEffect(() => startUpdates(), []);
   // The PC link: pairing, sessions and requests (handoff T15).
   useEffect(() => (SCREEN === 'deck' ? startLive() : undefined), []);
+  // Allo, the design system's typeface (static instances at opsz 14, ROND 50; assets/fonts).
+  // Draw nothing until it has loaded or failed, so text never jumps from the system font.
+  const [fontsLoaded, fontError] = useFonts(FONTS);
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <SafeAreaProvider>
