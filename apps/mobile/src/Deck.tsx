@@ -1,9 +1,8 @@
-import { Animated, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { KeyId } from '@deck/protocol';
 import { useCameraSide } from './useCameraSide';
 import { EFFORT_LEVELS } from './island/demo';
-import { Island, useReduceMotion, useScreenMotion } from './island/Island';
-import { isNarrow } from './island/views';
+import { Island, useReduceMotion } from './island/Island';
 import { island, useIsland } from './island/store';
 import { characterFor } from './island/characters';
 import { SCENE_VIEW } from './island/scenes';
@@ -20,23 +19,19 @@ import type { Rhythm } from './deck/rhythm';
  * render so they travel when pressed, etched Allo legends, each number key lit from under its cap in its bot's
  * colour with its state's rhythm, and the effort strip. The Link and Request lights are gone (A-8).
  *
+ * The screen keeps one size, the narrow one (the user, 2026-12-03: "fixing one size for the screen", the smaller), so
+ * there is one plate picture and one set of keys, and nothing beside the screen moves when it changes.
+ *
  * Everything is laid out in plate points (874 x 402, the iPhone 17 in landscape) and scaled to the window, so
  * the keys sit exactly on the render's wells. The render has the camera on the left; with the camera on the
  * right the plate is mirrored and the island moves to that side.
  */
-const ART: Record<'narrow' | 'wide', PlateArt> = {
-  narrow: {
-    plate: require('../assets/plate/narrow.png'),
-    glowCap: require('../assets/plate/narrow-glow-cap.png'),
-    glowSpill: require('../assets/plate/narrow-glow-spill.png'),
-  },
-  wide: {
-    plate: require('../assets/plate/wide.png'),
-    glowCap: require('../assets/plate/wide-glow-cap.png'),
-    glowSpill: require('../assets/plate/wide-glow-spill.png'),
-  },
+const ART: PlateArt = {
+  plate: require('../assets/plate/narrow.png'),
+  glowCap: require('../assets/plate/narrow-glow-cap.png'),
+  glowSpill: require('../assets/plate/narrow-glow-spill.png'),
 };
-const KEYS = { narrow: plateKeys(false), wide: plateKeys(true) };
+const KEYS = plateKeys();
 const STRIP = stripBox();
 
 /** A session's light (A-3) as a rhythm from the design system (tokens motion.keyLight). */
@@ -54,18 +49,21 @@ export function Deck() {
   const s = useIsland();
   const reduceMotion = useReduceMotion();
   const still = reduceMotion || !!SCENE_VIEW;
-  const motion = useScreenMotion(s, still);
   const lights = island.lights();
   const scale = Math.min(window.width / PLATE.w, window.height / PLATE.h);
-  const narrowNow = isNarrow(s.view);
 
-  // The keys beside the narrow screen and beside the wide one, crossfading as the screen widens (K-7).
-  const keySet = (which: 'narrow' | 'wide') => {
-    const active = (which === 'narrow') === narrowNow;
-    const opacity = which === 'wide' ? motion.wide : motion.wide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
-    return (
-      <Animated.View key={which} style={[StyleSheet.absoluteFill, { opacity }]} pointerEvents={active ? 'box-none' : 'none'}>
-        {KEYS[which].map((k) => {
+  return (
+    <View style={styles.page}>
+      <Pressable
+        // A tap on the plate outside the keys leaves a session view (K-5).
+        onPress={island.tapOutside}
+        accessible={false}
+        style={[styles.plate, { left: (window.width - PLATE.w) / 2, top: (window.height - PLATE.h) / 2, transform: [{ scale }] }]}
+      >
+        <View style={[StyleSheet.absoluteFill, flip && styles.flip]} pointerEvents="none">
+          <Image source={ART.plate} style={styles.art} fadeDuration={0} />
+        </View>
+        {KEYS.map((k) => {
           const session = k.num ? s.sessions[k.num] : null;
           const light = lights.sessions[k.id];
           const rhythm: Rhythm | null = session ? (light ? RHYTHM[light] : 'idle') : null;
@@ -73,7 +71,7 @@ export function Deck() {
             <PlateKey
               key={k.id}
               k={k}
-              art={ART[which]}
+              art={ART}
               flip={flip}
               colour={session ? characterFor(s.sessions, k.num!)?.K.color : undefined}
               rhythm={rhythm}
@@ -85,24 +83,6 @@ export function Deck() {
             />
           );
         })}
-      </Animated.View>
-    );
-  };
-
-  return (
-    <View style={styles.page}>
-      <Pressable
-        // A tap on the plate outside the keys leaves a session view (K-5).
-        onPress={island.tapOutside}
-        accessible={false}
-        style={[styles.plate, { left: (window.width - PLATE.w) / 2, top: (window.height - PLATE.h) / 2, transform: [{ scale }] }]}
-      >
-        <View style={[StyleSheet.absoluteFill, flip && styles.flip]} pointerEvents="none">
-          <Image source={ART.narrow.plate} style={styles.art} fadeDuration={0} />
-          <Animated.Image source={ART.wide.plate} style={[styles.art, { opacity: motion.wide }]} fadeDuration={0} />
-        </View>
-        {keySet('narrow')}
-        {keySet('wide')}
         <EffortStrip
           box={mirrored(STRIP, flip)}
           active={island.wheelActive()}
@@ -111,7 +91,7 @@ export function Deck() {
           onTurn={island.wheelTurn}
           onStop={island.wheelStop}
         />
-        <Island s={s} side={side} inset={T.layout.island.x} plateHeight={PLATE.h} motion={motion} still={still} />
+        <Island s={s} side={side} inset={T.layout.island.x} plateHeight={PLATE.h} still={still} />
       </Pressable>
     </View>
   );

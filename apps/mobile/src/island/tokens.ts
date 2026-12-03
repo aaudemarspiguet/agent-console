@@ -19,8 +19,7 @@ export function concentric(outer: number, insets: number[]) {
 
 const ISL = T.layout.island;
 /** Always full height since brief 37: 366, 18 from the top and bottom (K-7). */
-export const HEIGHT = ISL.wide.h;
-export const OPEN_WIDTH = ISL.wide.w;
+export const HEIGHT = ISL.narrow.h;
 export const NARROW_WIDTH = ISL.narrow.w;
 /** The screen's corner runs parallel to the display's: 62 - 14 = 48. */
 export const SCREEN_R = concentric(T.device.displayCorner, [ISL.inset.camera, ISL.inset.topBottom]);

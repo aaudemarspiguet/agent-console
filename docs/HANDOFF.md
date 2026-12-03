@@ -642,6 +642,12 @@ The user wants to use Deck daily while it is being built. T14 and T15 make that 
 ### Later, from the brief
 Layout mode (K-6), the PC tray agent proper (a tray icon and a window, A-1 and R-1's Saved Replies section), more agents (A-10 to A-13), and pairing more than one PC. Take these from the brief's releases in order after T18. Onboarding (sign in, connect each agent, pair the phone) belongs in the tray app's first run, not the phone; see the brief's open decision 8.
 
+### T20. One screen size, the drum roll and the resting pip (built 2026-12-03; stills before the phone)
+
+- **Asked (the user, 2026-12-03):** keep the 3D deck, solid keys and every component's style as in EAS update 383a61fa (commit 7bff975); fix the screen at the smaller size; change screens with a drum roll; rest the active agent's pip half hidden at the screen's bottom edge ("drum roll peek"); drop the header pip. No camera pill, no new lights or tint, nothing on press-and-hold.
+- **Built:** `Deck.tsx` draws one plate picture (`assets/plate/narrow*.png`) and one key set (`plateKeys()` in `deck/geometry.ts`); the wide plate pictures, the second key set and their crossfade are gone. `island/Island.tsx` is fixed at 240 by 366; a change of view or subject (`screenKey`) rolls the old content up and out (200 ms) while the new rolls in from below and clicks back (240 ms), the outgoing copy frozen as it was. `RestingPip` shows the agent `focusOf` names (the request's, selected, talk or transcript target, card's; none on the list or pairing), ducks the old one and pops the new one (keyframes from the mockup, sizes in `PIP` in `views.tsx`); it is removed only once out of sight. `views.tsx`: the header has no pip, views keep 34 points under their content for the pip (pairing keeps 18), session, transcript and result boxes scroll, and the link mark's demo long press is removed. Reduce Motion skips the roll and the pop.
+- **Kept as it was:** `layout.island.wide` stays in `design/system/tokens.json` because the design-system and board generators still draw it; the app no longer uses it. The design system's README and Deck notes still describe the widening and need the same update.
+
 ## Open decisions
 
 - **The tray agent's language.** The spike uses Node. The real agent needs a tray icon and Windows console calls; C# does both easily but shares no code with the phone, and the .NET SDK is not installed on this PC.

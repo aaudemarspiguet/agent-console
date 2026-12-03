@@ -73,9 +73,9 @@ const DEFS: (Omit<PlateKey, 'well' | 'cap' | 'kind' | 'spoken'> & { c: number; r
   { id: 'send', c: 3, r: 3, w: 2, kind: 'action', legend: 'send', glyph: 'arrowUp', right: true },
 ];
 
-/** The keys beside the narrow screen (resting on the list) or the wide one (K-7). */
-export function plateKeys(wide: boolean): PlateKey[] {
-  const left = wide ? G.leftWide : G.leftNarrow;
+/** The keys beside the screen, which keeps one size (K-7, the user 2026-12-03). */
+export function plateKeys(): PlateKey[] {
+  const left = G.leftNarrow;
   const colW = (G.right - left - G.gap * (G.cols - 1)) / G.cols;
   const rowH = (G.bottom - G.top - G.gap * (G.rows - 1)) / G.rows;
   return DEFS.map(({ c, r, w = 1, h = 1, kind, spoken, ...k }) => {

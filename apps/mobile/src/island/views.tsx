@@ -7,7 +7,6 @@ import { EFFORT_LEVELS, type Session } from './demo';
 import { Caret, Icon, PulseDot } from './parts';
 import { characterFor } from './characters';
 import { Pip, moodOf } from './pip';
-import { SOURCE } from './source';
 import { island, KEYS_PER_PAGE, type IslandState, type View as IslandView } from './store';
 import {
   BADGE,
@@ -22,7 +21,6 @@ import {
   MARK,
   MARKS_RIGHT,
   NARROW_WIDTH,
-  OPEN_WIDTH,
   PAD_CAMERA,
   ROW,
   T,
@@ -34,13 +32,30 @@ import type { Side } from '../useCameraSide';
 
 /**
  * The island's views (brief 37, design/mockups/gen-boards.mjs). Every size comes from
- * design/system/tokens.json through ./tokens. The screen is always full height (K-7); it rests
- * narrow on the list and widens for anything to read. No hint lines: a footer only states a fact
- * the screen does not otherwise show (the user, 2026-12-03).
+ * design/system/tokens.json through ./tokens. The screen is always full height and keeps one size,
+ * the narrow one (K-7; the user, 2026-12-03); what does not fit scrolls in its box. No hint lines: a
+ * footer only states a fact the screen does not otherwise show (the user, 2026-12-03).
  */
-export { HEIGHT, NARROW_WIDTH, OPEN_WIDTH };
-/** The screen rests narrow on the list; anything to read widens it. */
-export const isNarrow = (view: IslandView | null) => view === 'list';
+export { HEIGHT, NARROW_WIDTH };
+
+/**
+ * The resting pip (the user, 2026-12-03, "Drum roll + peek"), in points: its size, how far it sits from
+ * the screen's far edge, and where it stands as a drop below the screen's bottom edge (positive is down).
+ * At rest about a third of it is below the edge, so its eyes show; out of sight it is wholly below;
+ * a pop runs it a little high, holds, and settles (the mockup's 30-point keyframes, scaled).
+ */
+export const PIP = {
+  size: 56,
+  inset: 18,
+  rest: 18,
+  hidden: 60,
+  peak: -11,
+  hold: -7,
+  duckMs: 120,
+  popMs: 650,
+} as const;
+/** Room kept under a view's content so the resting pip's head never covers it. */
+const PIP_CLEAR = 34;
 
 interface ViewProps {
   s: IslandState;
@@ -93,14 +108,15 @@ function rank(session: Session | null | undefined, n: number) {
 
 // ---------- parts ----------
 
-/** The session header: its bot, the title and the state's word. */
-function Header({ s, n, still, sub }: { s: IslandState; n: number; still: boolean; sub?: string }) {
+/**
+ * The session header: the title and the state's word. The resting pip at the screen's bottom edge
+ * names the agent, so the header has no pip of its own (the user, 2026-12-03).
+ */
+function Header({ s, n, sub }: { s: IslandState; n: number; still?: boolean; sub?: string }) {
   const session = s.sessions[n];
   if (!session) return null;
-  const ch = characterFor(s.sessions, n)!;
   return (
     <View style={styles.header}>
-      <Pip mood={moodOf(session, island.pendingFor(n))} size={BOT} still={still} character={ch.K} born={ch.born} />
       <View style={styles.texts}>
         <Text style={styles.title} numberOfLines={1}>
           {session.project}
@@ -113,8 +129,9 @@ function Header({ s, n, still, sub }: { s: IslandState; n: number; still: boolea
   );
 }
 
-function Full({ side, children }: { side: Side; children: React.ReactNode }) {
-  return <View style={[styles.full, pad(side, PAD_CAMERA, VIEW_PAD.far)]}>{children}</View>;
+/** A view at full height. Views about an agent keep room at the bottom for its resting pip; pairing has none. */
+function Full({ side, pip = true, children }: { side: Side; pip?: boolean; children: React.ReactNode }) {
+  return <View style={[styles.full, pip ? styles.fullPip : null, pad(side, PAD_CAMERA, VIEW_PAD.far)]}>{children}</View>;
 }
 
 /** The line under a header that says what the box holds. */
@@ -140,18 +157,12 @@ const MARK_STROKE = (((T.type.stem as unknown as Record<string, number>)[String(
 function LinkMark({ s }: { s: IslandState }) {
   const linked = s.link === 'linked';
   return (
-    // With the demo on (source.ts), a long press makes the next demo event (T13; it was on the Link light, gone in A-8).
-    <Pressable
-      style={[styles.mark, !linked && styles.markOff]}
-      onLongPress={SOURCE === 'demo' ? island.demoNext : undefined}
-      delayLongPress={500}
-      accessibilityRole="image"
-      accessibilityLabel={island.pcLabel()}
-    >
+    // Nothing happens on a long press (the user, 2026-12-03: no press-and-hold actions).
+    <View style={[styles.mark, !linked && styles.markOff]} accessibilityRole="image" accessibilityLabel={island.pcLabel()}>
       <Svg width={MARK.glyph} height={MARK.glyph} viewBox="0 0 24 24" fill="none">
         <Path d={MONITOR} stroke={COLOR.mark} strokeWidth={MARK_STROKE} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
-    </Pressable>
+    </View>
   );
 }
 
@@ -237,7 +248,7 @@ function Pair({ side }: ViewProps) {
   }, [permission, requestPermission]);
   const denied = permission && !permission.granted && !permission.canAskAgain;
   return (
-    <Full side={side}>
+    <Full side={side} pip={false}>
       <Text style={[styles.title, styles.pairTitle]}>Pair with your PC</Text>
       <Text style={[styles.sub, styles.pairLine]}>Open Pipdeck on your PC and choose Pair a Phone, then point this phone at its code.</Text>
       <View style={[styles.box, styles.camera]}>
@@ -306,9 +317,9 @@ function Transcript({ s, side, still }: ViewProps) {
     <Full side={side}>
       <Header s={s} n={tr.target.session} still={still} />
       <Line>{label}</Line>
-      <View style={[styles.box, styles.boxSay]}>
+      <ScrollView style={styles.box} contentContainerStyle={styles.boxSay}>
         <Text style={styles.say}>{tr.text}</Text>
-      </View>
+      </ScrollView>
     </Full>
   );
 }
@@ -338,9 +349,9 @@ function SessionView({ s, side, still }: ViewProps) {
       <Header s={s} n={n} still={still} />
       <Line>Last reply</Line>
       <View style={[styles.box, styles.boxBody]}>
-        <Text style={[styles.body, styles.grow]} numberOfLines={summary || session.queued ? 6 : 9}>
-          {reply || (working ? 'Nothing written yet this turn.' : 'No reply to show.')}
-        </Text>
+        <ScrollView style={styles.grow}>
+          <Text style={styles.body}>{reply || (working ? 'Nothing written yet this turn.' : 'No reply to show.')}</Text>
+        </ScrollView>
         {summary || session.queued ? (
           <View style={styles.calls}>
             {summary ? (
@@ -418,9 +429,9 @@ function ResultView({ s, side, still }: ViewProps) {
       <Header s={s} n={n} still={still} />
       <Line>{resultLine}</Line>
       {card.box ? (
-        <View style={[styles.box, card.box.kind === 'code' ? styles.boxCode : styles.boxSay]}>
+        <ScrollView style={styles.box} contentContainerStyle={card.box.kind === 'code' ? styles.boxCode : styles.boxSay}>
           <Text style={card.box.kind === 'code' ? styles.code : styles.say}>{card.box.text}</Text>
-        </View>
+        </ScrollView>
       ) : (
         <Text style={[styles.sub, styles.resultSub]}>{card.sub}</Text>
       )}
@@ -454,6 +465,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: VIEW_PAD.top,
     paddingBottom: VIEW_PAD.bottom,
+  },
+  fullPip: {
+    paddingBottom: PIP_CLEAR,
   },
   list: {
     flex: 1,
