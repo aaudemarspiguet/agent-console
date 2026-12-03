@@ -114,15 +114,21 @@
     },
   };
 
+  // Head shapes: width and height factors, squareness (2 round, higher boxier) and taper (positive widens the bottom)
+  const HEAD = { round: { w: 1, h: 1, n: 2, t: 0 }, pear: { w: 1, h: 0.98, n: 2.1, t: 0.13 }, egg: { w: 0.95, h: 1.05, n: 2, t: -0.09 }, block: { w: 0.97, h: 0.97, n: 2.7, t: 0.02 }, bean: { w: 1.07, h: 0.9, n: 2.5, t: 0.04 } };
+  const HEADS = Object.keys(HEAD);
+
   /** A bot's own proportions, fixed by its seed: head size and shape, eye size, spacing and height, brows, nose. */
   const geo = (K) => {
     const r = rng((K.seed || 1) * 7919 + 3), u = (a, b) => a + (b - a) * r();
-    const hw = u(7.9, 9.2), hh = u(7.4, 8.6), cy = 21.8 - hh;
+    // the head shape comes from its own stream so the other proportions stay as they were
+    const head = K.head || HEADS[Math.floor(rng((K.seed || 1) * 131 + 7)() * HEADS.length)], H = HEAD[head];
+    const hw = u(7.9, 9.2) * H.w, hh = u(7.4, 8.6) * H.h, cy = 21.8 - hh;
     const er = u(2.9, 3.4), ey = cy - 1.3 + u(-0.4, 0.5);
     const eg = Math.min(hw - er - 0.6, Math.max(u(3.2, 3.9), er * 1.06 + 0.15));
     const odd = r() < 0.35 ? u(0.84, 0.93) : 1, side = r() < 0.5;
     const G = {
-      hw, hh, cy, er, ey, ex: [12 - eg, 12 + eg], es: side ? [odd, 1] : [1, odd],
+      head, sq: H.n, taper: H.t, hw, hh, cy, er, ey, ex: [12 - eg, 12 + eg], es: side ? [odd, 1] : [1, odd],
       by: ey - er - 1.25 + u(-0.2, 0.3), bw: u(0.95, 1.45), bl: u(3.0, 4.0),
       ns: u(0.85, 1.2), ndy: u(-0.3, 0.4), lean: u(-2.5, 2.5),
       hair: K.hair || hairFor(K.color, r),
@@ -134,7 +140,7 @@
   // Brows by state, [inner, outer] offsets for each side. Running is level and calm, not angry; asleep they sit low and droop.
   // Brows rest on the rim of each eye; states tilt them more than they lift them. [inner, outer] offsets.
   const BROW = { idle: [[0.45, 0.6], [0.45, 0.6]], think: [[0.35, 0.45], [-1.6, -1.0]], run: [[0.1, 0.15], [0.1, 0.15]], wait: [[-0.35, -0.15], [-0.35, -0.15]], done: [[-0.3, -0.1], [-0.3, -0.1]], err: [[-1.75, -0.55], [-1.75, -0.55]] };
-  const LOOK = { think: [1.0, -1.05], run: [-0.3, 0.95], wait: [0, 0], err: [0, 0.3] };
+  const LOOK = { think: [1.0, -1.05], run: [-0.3, 0.95], wait: [0, 0], err: [0, 0.75] };
   const LABEL = { idle: 'Asleep', think: 'Thinking', run: 'Running', wait: 'Needs approval', done: 'Finished', err: 'Error' };
 
   const CSS = `
@@ -145,7 +151,7 @@
   svg.clay g.pupils { transform-box: view-box; }
   @keyframes clay-blink { 0%, 93%, 100% { transform: scaleY(0); } 95.5% { transform: scaleY(1); } }
   @keyframes clay-dbl { 0%, 84%, 90%, 100% { transform: scaleY(0); } 87%, 93% { transform: scaleY(1); } }
-  svg.clay.idle { filter: saturate(.42) brightness(.87); }
+  svg.clay.idle { filter: saturate(.3) brightness(.87); }
   svg.clay.idle g.body { animation: clay-sleep 6s var(--d, 0s) ease-in-out infinite; }
   svg.clay.idle g.z { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: clay-z 6s linear infinite; }
   svg.clay.idle g.z.z2 { animation-delay: -3s; }
@@ -180,15 +186,15 @@
   // The eyes lead. Each sits in a socket rim of darker body clay; an eyelid in the rim's colour comes down over it,
   // and a ridge of body clay bulges above. The lid's height and slant, and the ridge, carry the mood: no floating brows.
   // LID: per eye [cover from the top, 0 open to 1 shut; slant in degrees, positive drops the inner end]
-  const LID = { idle: [[1, 0], [1, 0]], think: [[0.55, 14], [0, 0]], run: [[0.48, 0], [0.48, 0]], wait: [[0, 0], [0, 0]], done: [[1, 0], [1, 0]], err: [[0.1, -6], [0.1, -6]] };
+  const LID = { idle: [[1, 0], [1, 0]], think: [[0.55, 14], [0, 0]], run: [[0.48, 0], [0.48, 0]], wait: [[0, 0], [0, 0]], done: [[1, 0], [1, 0]], err: [[0.3, -16], [0.3, -16]] };
   const face = (st, P, c, G, id) => {
     const ex = G.ex, ey = G.ey, R = G.er, u = R / 2.95, big = st === 'wait' ? 1.1 : 1;
     const K = (i) => R * 0.9 * big * G.es[i] * (st === 'think' && i ? 1.12 : 1), // Thinking: one brow up, that eye opens a little wider
       rimC = mix(c, 0.64), seed = (G.seed || 1) * 31;
     const open = st !== 'idle' && st !== 'done';
     const [lx, ly] = LOOK[st] || [0, 0], px = lx * u, py = ly * u;
-    // pupils: the same size in both eyes; small when calm (Error too), bigger when alert (Needs approval)
-    const pr = (i) => st === 'err' ? R * 0.9 * 0.32 : st === 'wait' ? R * 0.9 * 1.1 * 0.58 : R * 0.9 * 0.46;
+    // pupils: the same size in both eyes; small when calm, bigger when alert (Needs approval)
+    const pr = (i) => st === 'wait' ? R * 0.9 * 1.1 * 0.58 : R * 0.9 * 0.46;
     const [L, Rb] = BROW[st];
     let out = '';
     ex.forEach((x, i) => {
@@ -200,15 +206,21 @@
       // the ridge: a lighter roll of body clay that casts a soft crease shadow on the forehead below it
       // Error bows the ridge the other way, a U that sags onto the lid
       const rw = st === 'err' ? 2.7 : 1.9, ra = st === 'err' ? -sag * 0.7 : sag, rs = side > 0 ? snake(xo, yo, xi, yi, rw, seed + 3 + i, ra) : snake(xi, yi, xo, yo, rw, seed + 3 + i, ra);
+      // the ridge presses the top of the socket down: eye and rim are cut along the ridge's centre line, so the eye takes its shape
+      const [x1, y1, x2, y2] = side > 0 ? [xo, yo, xi, yi] : [xi, yi, xo, yo], ddx = x2 - x1, ddy = y2 - y1, LL = Math.hypot(ddx, ddy), nx = -ddy / LL, ny = ddx / LL;
+      const cl = Array.from({ length: 13 }, (_, j) => { const t = j / 12, sn = Math.sin(Math.PI * t); return [x1 + ddx * t - nx * ra * sn, y1 + ddy * t - ny * ra * sn]; });
+      const pr0 = cl[0], pr1 = cl[12], rid = `${id}r${i}`;
+      P.defs.push(`<clipPath id="${rid}"><path d="M${(x - k - 4).toFixed(2)} ${pr0[1].toFixed(2)}L${cl.map((q) => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L')}L${(x + k + 4).toFixed(2)} ${pr1[1].toFixed(2)}L${(x + k + 4).toFixed(2)} 30L${(x - k - 4).toFixed(2)} 30Z"/></clipPath>`);
       const ridge = `<g transform="translate(0 .75)" fill="#000" fill-opacity=".22">${rs}</g>` + P.piece(rs, st === 'err' ? mix(c, 0.55) : mix(c, 1.2)); // Error: a dark worried brow
       // Thinking plays out as an expression: from a neutral face the ridge lifts (or lowers), the lid narrows, the eyes roll up
       const d0 = ((BROW.run[i][0] * 0.8 + BROW.run[i][1] * 0.8) - (inner + outer) * m) * 0.5;
-      out += st === 'think' ? `<g class="tb" style="--d0:${d0.toFixed(2)}px">${ridge}</g>` : ridge;
+      const ridgeG = st === 'think' ? `<g class="tb" style="--d0:${d0.toFixed(2)}px">${ridge}</g>` : ridge; // drawn last, over the socket rim
       // the eye, clipped to its lump of white clay
       let inside = `<path d="${eyeD}" fill="${P.grad(WHITE)}"/>`;
       if (open) {
-        const p = pr(i), cx = x + px, cy = ey + py;
-        inside += `<g class="pupils"${st === 'think' ? ` style="--px:${(-px).toFixed(2)}px;--py:${(-py).toFixed(2)}px"` : ''}>${P.piece(P.lump(cx, cy, p, p, 0.05), INK)}<circle cx="${cx - p * 0.38}" cy="${cy - p * 0.42}" r="${p * 0.36}" fill="#fff"/><circle cx="${cx + p * 0.4}" cy="${cy + p * 0.4}" r="${p * 0.16}" fill="#fff" fill-opacity=".85"/>` + `</g>`;
+        // the squinting eye keeps its pupil just under the lid edge, so only a sliver of it peeks through
+        const p = pr(i), qy = st === 'think' && LID.think[i][0] > 0 ? (LID.think[i][0] * 2 - 1) * k - p * 0.6 : py, cx = x + px, cy = ey + qy;
+        inside += `<g class="pupils"${st === 'think' ? ` style="--px:${(-px).toFixed(2)}px;--py:${(-qy).toFixed(2)}px"` : ''}>${P.piece(P.lump(cx, cy, p, p, 0.05), INK)}<circle cx="${cx - p * 0.38}" cy="${cy - p * 0.42}" r="${p * 0.36}" fill="#fff"/><circle cx="${cx + p * 0.4}" cy="${cy + p * 0.4}" r="${p * 0.16}" fill="#fff" fill-opacity=".85"/>` + `</g>`;
       }
       // the eyelid: covers the eye from the top down to a slanted edge, with a lit edge and a shadow cast on the eye
       const [cov, slant] = LID[st][i];
@@ -218,9 +230,9 @@
       if (open) inside += `<g class="blink"><rect x="${x - k - 1}" y="${ey - k - 0.5}" width="${2 * k + 2}" height="${2 * k + 1}" fill="${P.grad(rimC)}"/></g>`;
       // closed eyes: lashes on the shut lid, drooping when asleep, smiling when finished
       if (!open) inside += P.piece(crescent(x, ey + (st === 'done' ? 0.55 : 0.15) * k, k * 0.62, st === 'done'), mix(rimC, 0.45));
-      out += `<g clip-path="url(#${cid})">${inside}</g>`;
+      out += `<g clip-path="url(#${rid})"><g clip-path="url(#${cid})">${inside}</g>`;
       // the socket rim over the edge of the eye
-      out += P.piece(`<path fill-rule="evenodd" d="${lumpD(x, ey, k + 0.62, (k + 0.62) * 0.97, seed + 11 + i, 0.04)} ${eyeD}"/>`, rimC);
+      out += P.piece(`<path fill-rule="evenodd" d="${lumpD(x, ey, k + 0.62, (k + 0.62) * 0.97, seed + 11 + i, 0.04)} ${eyeD}"/>`, rimC) + '</g>' + ridgeG;
     });
     const cheeks = st === 'done' ? `<ellipse cx="${12 - G.hw + 2.6}" cy="${G.cy + 2.4}" rx="1.5" ry=".75" fill="#FF5C8A" fill-opacity=".55"/><ellipse cx="${12 + G.hw - 2.6}" cy="${G.cy + 2.4}" rx="1.5" ry=".75" fill="#FF5C8A" fill-opacity=".55"/>` : '';
     return { eyes: out, brows: '', cheeks };
@@ -237,8 +249,9 @@
     let d = ''; const base = G.cy + G.hh * 0.88;
     for (let i = 0; i <= 60; i++) {
       const a = (i / 60) * Math.PI * 2, w = 1 + 0.045 * Math.sin(2 * a + ph[0]) + 0.03 * Math.sin(3 * a + ph[1]) + 0.016 * Math.sin(5 * a + ph[2]) + 0.007 * Math.sin(8 * a + ph[3]);
-      let y = G.cy + Math.sin(a) * G.hh * w; if (y > base) y = base + (y - base) * 0.3;
-      d += (i ? 'L' : 'M') + (12 + Math.cos(a) * G.hw * w).toFixed(2) + ' ' + y.toFixed(2);
+      const ca = Math.cos(a), sa = Math.sin(a), e = 2 / G.sq, sx = Math.sign(ca) * Math.abs(ca) ** e, sy = Math.sign(sa) * Math.abs(sa) ** e;
+      let y = G.cy + sy * G.hh * w; if (y > base) y = base + (y - base) * 0.3;
+      d += (i ? 'L' : 'M') + (12 + sx * G.hw * w * (1 + G.taper * sy)).toFixed(2) + ' ' + y.toFixed(2);
     }
     d += 'Z';
     // thumb dents: a shaded rim at the top left, a lit rim at the bottom right
@@ -259,9 +272,9 @@
     const ny = 1.6 + (G.cy - 13.6) + G.ndy, topDy = 16.4 - 2 * G.hh;
     const nose = `<g transform="translate(12 14.6) scale(${G.ns.toFixed(2)}) translate(-12 -14.6)">${PARTS.nose[K.nose].draw(P, c, G)}</g>`;
     const body = PARTS.ears[K.ears || 'none'].draw(P, c, G) + `<path d="${d}" fill="${P.grad(c)}"/>` + shade +
+      `<g transform="translate(0 ${topDy.toFixed(2)})">${PARTS.top[K.top].draw(P, c, G)}</g>` + // hair and hats first: the eyes and ridges always sit on top
       f.cheeks + f.eyes + (X.over ? X.draw(P, c, G) : '') +
-      `<g transform="translate(0 ${ny.toFixed(2)})">${nose}${X.over || X.late ? '' : X.draw(P, c, G)}</g>` + (X.late ? X.draw(P, c, G) : '') +
-      `<g transform="translate(0 ${topDy.toFixed(2)})">${PARTS.top[K.top].draw(P, c, G)}</g>` + f.brows; // brows sit over hats and fringes so they always show
+      `<g transform="translate(0 ${ny.toFixed(2)})">${nose}${X.over || X.late ? '' : X.draw(P, c, G)}</g>` + (X.late ? X.draw(P, c, G) : '');
     const zz = S === 'idle' ? [1, 2].map((n) => `<g transform="translate(${(12 + G.hw * 0.55).toFixed(2)} ${(G.cy - G.hh * 0.75).toFixed(2)})"><g class="z z${n}">${Z(P)}</g></g>`).join('') : '';
     const style = `--d:${(-Math.random() * 3).toFixed(2)}s;--b:${(3.8 + Math.random() * 2.6).toFixed(2)}s;${opts.style || ''}`;
     return `<svg class="clay ${st} ${opts.className || ''}" viewBox="0 0 24 24" style="${style}" role="img" aria-label="${LABEL[S] || ''}"><defs>${P.defs.join('')}</defs>` +
@@ -291,5 +304,5 @@
     { color: '#FFC83D', top: 'bowl', nose: 'snout', ears: 'none', extra: 'none', hair: '#ff8a3d', seed: 53 },
     { color: '#F4F1EA', top: 'antenna', nose: 'button', ears: 'round', extra: 'specs', hair: '#2a2630', seed: 67 },
   ];
-  window.Clay = { COLORS, HAIRS, PARTS, LABEL, SIX, draw, assign, mix, geo };
+  window.Clay = { HEADS, COLORS, HAIRS, PARTS, LABEL, SIX, draw, assign, mix, geo };
 })();
