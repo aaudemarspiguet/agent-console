@@ -24,9 +24,11 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: print('pageerror:', str(e)[:300]))
     page.clock.install()
     page.goto(BASE + '?demo')
-    for _ in range(60):  # let it load and settle, real time for the network, page time for the app
+    for _ in range(40):  # let it load, real time for the network
         page.wait_for_timeout(100)
-        page.clock.run_for(100)
+    # From here the page's time moves only when stepped, so a slow click or screenshot cannot skip frames.
+    page.clock.pause_at(page.evaluate('Date.now()') + 1000)
+    page.clock.run_for(3000)
     n = 0
 
     def hold(frames):
