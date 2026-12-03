@@ -222,12 +222,19 @@ const MARK_STROKE = (((T.type.stem as unknown as Record<string, number>)[String(
 function LinkMark({ s }: { s: IslandState }) {
   const linked = s.link === 'linked';
   return (
-    // Nothing happens on a long press (the user, 2026-12-03: no press-and-hold actions).
-    <View style={[styles.mark, !linked && styles.markOff]} accessibilityRole="image" accessibilityLabel={island.pcLabel()}>
+    // A tap opens Pair, to reconnect or pair another PC (the user, 2026-12-03). Nothing happens on a long
+    // press (the user, 2026-12-03: no press-and-hold actions).
+    <Pressable
+      style={[styles.mark, !linked && styles.markOff]}
+      onPress={island.openPair}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel={`${island.pcLabel()}. Pair a PC`}
+    >
       <Svg width={MARK.glyph} height={MARK.glyph} viewBox="0 0 24 24" fill="none">
         <Path d={MONITOR} stroke={COLOR.mark} strokeWidth={MARK_STROKE} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
-    </View>
+    </Pressable>
   );
 }
 

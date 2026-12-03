@@ -96,6 +96,8 @@ const SCENES: Record<string, (s: IslandState) => void> = {
   Pair: (s) => {
     s.open = true;
     s.view = 'pair';
+    // As on first launch: no PC paired yet, so Pair is where the screen rests.
+    s.link = 'unpaired';
   },
   /** The list with no agents yet. */
   Empty: (s) => {

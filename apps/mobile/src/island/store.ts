@@ -148,6 +148,8 @@ class IslandStore {
   private endTimer?: ReturnType<typeof setTimeout>;
   private effortTimer?: ReturnType<typeof setTimeout>;
   private nextRequest = 0;
+  /** Pair was opened by hand from the list, so news from the PC already paired doesn't close it. */
+  private choosing = false;
   private requestIds = 0;
   private demoStep = 0;
 
@@ -198,7 +200,8 @@ class IslandStore {
    */
   private collapse() {
     const s = this.s;
-    s.view = 'list';
+    // Until a PC is paired there is no list to rest on: the screen stays on Pair (the user, 2026-12-03).
+    s.view = s.link === 'unpaired' ? 'pair' : 'list';
     clearTimeout(this.autoTimer);
     this.autoTimer = undefined;
     this.emit();
@@ -219,7 +222,7 @@ class IslandStore {
   /** Whether an event may take over the island ("started", "finished"). */
   private canInterrupt() {
     const s = this.s;
-    return !s.talk && !s.transcript && !(s.open && s.view !== null && ['request', 'listening', 'transcript', 'effort'].includes(s.view));
+    return !s.talk && !s.transcript && !(s.open && s.view !== null && ['request', 'listening', 'transcript', 'effort', 'pair'].includes(s.view));
   }
 
   private nudge() {
@@ -258,7 +261,8 @@ class IslandStore {
    */
   tapIsland = () => {
     const s = this.s;
-    if (s.view === 'pair') return;
+    // Pair opened from the list, with a PC already paired: a tap goes back. Before any pairing it stays.
+    if (s.view === 'pair') return this.closePair();
     if (s.talk || s.view === 'listening' || s.view === 'transcript' || s.view === 'list') return;
     if (s.view === 'result') return this.next();
     this.collapse();
@@ -291,6 +295,8 @@ class IslandStore {
   // ---------- keys ----------
 
   pressKey = (id: KeyId) => {
+    // On Pair the keys have nothing to do yet: they jiggle the screen, and Pair stays (the user, 2026-12-03).
+    if (this.s.view === 'pair') return this.nudge();
     const number = /^session(\d)$/.exec(id);
     if (number) return this.pressNumber(Number(number[1]));
     switch (id) {
@@ -425,6 +431,7 @@ class IslandStore {
 
   redirectDown = () => {
     const s = this.s;
+    if (s.view === 'pair') return this.nudge();
     if (s.talk) return;
     const target = this.replyTarget();
     if (!('kind' in target)) return this.flash(target, target.title === 'Pick a session first' ? 2500 : 3000);
@@ -634,7 +641,7 @@ class IslandStore {
 
   wheelTurn = (level: number) => {
     const s = this.s;
-    if (!this.wheelActive()) return;
+    if (s.view === 'pair' || !this.wheelActive()) return;
     clearTimeout(this.effortTimer);
     const n = s.selected!;
     if (!s.effort) s.effort = { session: n, from: s.sessions[n]!.effort, to: level };
@@ -742,9 +749,26 @@ class IslandStore {
     this.show('pair');
   };
 
+  /**
+   * Pair, opened by hand from the list's link mark: to reconnect, or to pair another PC. Scanning a code
+   * replaces the saved pairing (link/live.ts).
+   */
+  openPair = () => {
+    this.choosing = true;
+    this.show('pair');
+  };
+
+  /** Back from Pair to the list, when a PC is already paired. */
+  private closePair() {
+    if (this.s.link === 'unpaired') return;
+    this.choosing = false;
+    this.collapse();
+  }
+
   /** The camera read a pairing code. */
   scanned = (pairing: Pairing) => {
     if (this.s.view !== 'pair') return;
+    this.choosing = false;
     this.onPaired(pairing);
     this.s.link = 'connecting';
     this.collapse();
@@ -833,7 +857,7 @@ class IslandStore {
         s.link = 'linked';
         if (s.selected !== null && !s.sessions[s.selected]) s.selected = null;
         if (s.queue.length && !s.talk && !s.transcript) return this.show('request');
-        if (s.view === 'pair' || (s.view === 'request' && !s.queue.length) || (s.view === 'session' && s.selected === null)) return this.collapse();
+        if ((s.view === 'pair' && !this.choosing) || (s.view === 'request' && !s.queue.length) || (s.view === 'session' && s.selected === null)) return this.collapse();
         return this.emit();
       }
       case 'session': {
