@@ -16,7 +16,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -31,16 +31,16 @@ jobs:
         run: CI=1 npx expo export --platform web --output-dir ../../web-dist
       - name: Browser
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install playwright pillow
-          python -m playwright install --with-deps chromium
+          pip install playwright imageio-ffmpeg
+          python -m playwright install chromium
       - name: Record
         run: |
           python -m http.server 8765 -d web-dist >/dev/null 2>&1 &
           sleep 2
           python design/mockups/render-motion.py stills
-          ffmpeg -y -loglevel error -framerate 25 -i stills/seq-%03d.png -movflags +faststart -pix_fmt yuv420p stills/motion.mp4
-          ffmpeg -y -loglevel error -framerate 25 -i stills/seq-%03d.png -vf "setpts=4*PTS" -movflags +faststart -pix_fmt yuv420p stills/motion-quarter-speed.mp4
+          ff=$(python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
+          "$ff" -y -loglevel error -framerate 25 -i stills/seq-%03d.png -movflags +faststart -pix_fmt yuv420p stills/motion.mp4
+          "$ff" -y -loglevel error -framerate 25 -i stills/seq-%03d.png -vf "setpts=4*PTS" -movflags +faststart -pix_fmt yuv420p stills/motion-quarter-speed.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: motion-stills
