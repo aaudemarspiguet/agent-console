@@ -13,7 +13,8 @@ import { island, type IslandState } from './store';
 const scene = Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('scene') : null;
 
 /** The phone's figures from handoff T1, used in place of the web's zero insets. */
-export const SCENE_VIEW = scene ? { side: 'left' as const, insets: { top: 0, right: 62, bottom: 20, left: 62 } } : null;
+const sceneSide = Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('side') === 'right' ? 'right' : 'left';
+export const SCENE_VIEW = scene ? { side: sceneSide as 'left' | 'right', insets: { top: 0, right: 62, bottom: 20, left: 62 } } : null;
 
 const request = () => ({ ...REQUESTS[0], id: 1 });
 const reply = { kind: 'reply' as const, requestId: 1, session: 1 };

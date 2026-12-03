@@ -31,7 +31,8 @@ const ART: PlateArt = {
   glowCap: require('../assets/plate/narrow-glow-cap.png'),
   glowSpill: require('../assets/plate/narrow-glow-spill.png'),
 };
-const KEYS = plateKeys();
+/** One set of keys for each side the camera can be on. */
+const KEYS = { left: plateKeys(), right: plateKeys(true) };
 const STRIP = stripBox();
 
 /** A session's light (A-3) as a rhythm from the design system (tokens motion.keyLight). */
@@ -63,7 +64,7 @@ export function Deck() {
         <View style={[StyleSheet.absoluteFill, flip && styles.flip]} pointerEvents="none">
           <Image source={ART.plate} style={styles.art} fadeDuration={0} />
         </View>
-        {KEYS.map((k) => {
+        {KEYS[side].map((k) => {
           const session = k.num ? s.sessions[k.num] : null;
           const light = lights.sessions[k.id];
           const rhythm: Rhythm | null = session ? (light ? RHYTHM[light] : 'idle') : null;

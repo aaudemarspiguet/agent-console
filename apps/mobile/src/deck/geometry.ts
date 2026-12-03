@@ -73,12 +73,20 @@ const DEFS: (Omit<PlateKey, 'well' | 'cap' | 'kind' | 'spoken'> & { c: number; r
   { id: 'send', c: 3, r: 3, w: 2, kind: 'action', legend: 'send', glyph: 'arrowUp', right: true },
 ];
 
-/** The keys beside the screen, which keeps one size (K-7, the user 2026-12-03). */
-export function plateKeys(): PlateKey[] {
+/**
+ * The keys beside the screen, which keeps one size (K-7, the user 2026-12-03).
+ *
+ * With the camera on the right the plate is mirrored (see `mirrored`), which would turn every row round: 3 2 1. So for
+ * that side the one-wide keys of the top three rows swap columns first, and the mirror puts them back in reading
+ * order: 1 2 3 / 4 5 6 and run tests, explain, always allow (the user, 2026-12-03: "Yes, fix the order"). The wide keys
+ * and the bottom row stay mirrored, so Deny, Allow and Send keep the outside edge.
+ */
+export function plateKeys(cameraRight = false): PlateKey[] {
   const left = G.leftNarrow;
   const colW = (G.right - left - G.gap * (G.cols - 1)) / G.cols;
   const rowH = (G.bottom - G.top - G.gap * (G.rows - 1)) / G.rows;
-  return DEFS.map(({ c, r, w = 1, h = 1, kind, spoken, ...k }) => {
+  return DEFS.map(({ c: col, r, w = 1, h = 1, kind, spoken, ...k }) => {
+    const c = cameraRight && w === 1 && h === 1 && r <= 2 && col <= 2 ? 2 - col : col;
     const well = { x: left + c * (colW + G.gap), y: G.top + r * (rowH + G.gap), w: w * colW + (w - 1) * G.gap, h: h * rowH + (h - 1) * G.gap };
     const cap = { x: well.x + CAP.insetSide, y: well.y + CAP.insetTop, w: well.w - 2 * CAP.insetSide, h: well.h - CAP.insetTop - CAP.insetBottom };
     return {
