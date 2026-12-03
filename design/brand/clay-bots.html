@@ -100,7 +100,7 @@
     if (fresh >= 0) { const f = fresh; fresh = -1; setTimeout(() => { if (live[f]) render(); }, 950); }
   };
   document.getElementById('start').onclick = () => { if (live.length >= 6) return; live.push({ K: assign(live.map((l) => l.K)), s: 'think', title: TITLES[live.length] }); fresh = live.length - 1; render(); };
-  document.getElementById('end').onclick = () => { live.pop(); render(); };
+  document.getElementById('end').onclick = () => { const n = live.length - 1; if (n < 0) return; const row = document.querySelectorAll('#isl .r')[n]; const svg = row && row.querySelector('svg.clay'); if (svg) svg.classList.add('leave'); setTimeout(() => { live.pop(); render(); }, 450); };
   document.getElementById('cycle').onclick = () => { live.forEach((l) => { l.s = STATES[(STATES.indexOf(l.s) + 1) % STATES.length]; }); render(); };
   render();
 

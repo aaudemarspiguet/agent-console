@@ -134,7 +134,7 @@
   // Brows by state, [inner, outer] offsets for each side. Running is level and calm, not angry; asleep they sit low and droop.
   // Brows rest on the rim of each eye; states tilt them more than they lift them. [inner, outer] offsets.
   const BROW = { idle: [[0.45, 0.6], [0.45, 0.6]], think: [[0.35, 0.45], [-1.6, -1.0]], run: [[0.1, 0.15], [0.1, 0.15]], wait: [[-0.35, -0.15], [-0.35, -0.15]], done: [[-0.3, -0.1], [-0.3, -0.1]], err: [[-1.75, -0.55], [-1.75, -0.55]] };
-  const LOOK = { think: [0.6, -0.7], run: [-0.35, 0.75], wait: [0, 0], err: [0, 0.3] };
+  const LOOK = { think: [1.0, -1.05], run: [-0.3, 0.95], wait: [0, 0], err: [0, 0.3] };
   const LABEL = { idle: 'Asleep', think: 'Thinking', run: 'Running', wait: 'Needs approval', done: 'Finished', err: 'Error' };
 
   const CSS = `
@@ -164,8 +164,12 @@
   @keyframes clay-z { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 20% { opacity: .9; } 70% { opacity: .6; } 100% { transform: translate(2.4px, -5px) scale(1) rotate(10deg); opacity: 0; } }
   @keyframes clay-read { 0% { transform: translateX(-.4px); } 85% { transform: translateX(.9px); } 100% { transform: translateX(-.4px); } }
   @keyframes clay-jump { 0%, 50% { transform: none; } 60% { transform: scale(1.14, .84); } 72% { transform: translateY(-3.6px) scale(.92, 1.1); } 84% { transform: scale(1.14, .84); } 92% { transform: scale(.97, 1.04); } 100% { transform: none; } }
-  svg.clay.enter g.body { animation: clay-enter .9s cubic-bezier(.3,.7,.4,1) both; }
-  @keyframes clay-enter { 0% { transform: scale(0); } 50% { transform: scale(1.2, .78); } 70% { transform: scale(.92, 1.1); } 85% { transform: scale(1.04, .97); } 100% { transform: none; } }
+  svg.clay.enter g.body { transform-origin: 12px 13.5px; animation: clay-enter .28s cubic-bezier(.3,1.4,.6,1) both; }
+  @keyframes clay-enter { 0% { transform: scale(0); } 70% { transform: scale(1.08); } 100% { transform: none; } }
+  /* a session that ends pops out like a boba pearl: a squish, a jiggle, gone (draw with className 'leave') */
+  svg.clay.leave g.body { transform-origin: 12px 13.5px; animation: clay-leave .45s ease-in both !important; }
+  svg.clay.leave g.z { display: none; }
+  @keyframes clay-leave { 0% { transform: none; } 25% { transform: scale(1.14, .86); } 48% { transform: scale(.9, 1.1); } 66% { transform: scale(1.06, .95); } 100% { transform: scale(0); } }
   @media (prefers-reduced-motion: reduce) { svg.clay g.body, svg.clay g.pupils, { animation: none !important; } svg.clay.idle g.z { animation: none !important; } svg.clay.idle g.z.z1 { opacity: .9; } }
   `;
   if (!document.getElementById('clay-css')) document.head.insertAdjacentHTML('beforeend', `<style id="clay-css">${CSS}</style>`);
@@ -176,15 +180,15 @@
   // The eyes lead. Each sits in a socket rim of darker body clay; an eyelid in the rim's colour comes down over it,
   // and a ridge of body clay bulges above. The lid's height and slant, and the ridge, carry the mood: no floating brows.
   // LID: per eye [cover from the top, 0 open to 1 shut; slant in degrees, positive drops the inner end]
-  const LID = { idle: [[1, 0], [1, 0]], think: [[0.24, 10], [0, 0]], run: [[0.2, 0], [0.2, 0]], wait: [[0, 0], [0, 0]], done: [[1, 0], [1, 0]], err: [[0.1, -6], [0.1, -6]] };
+  const LID = { idle: [[1, 0], [1, 0]], think: [[0.55, 14], [0, 0]], run: [[0.48, 0], [0.48, 0]], wait: [[0, 0], [0, 0]], done: [[1, 0], [1, 0]], err: [[0.1, -6], [0.1, -6]] };
   const face = (st, P, c, G, id) => {
     const ex = G.ex, ey = G.ey, R = G.er, u = R / 2.95, big = st === 'wait' ? 1.1 : 1;
-    const K = (i) => R * 0.9 * big * G.es[i] * (st === 'think' && i ? 1.07 : 1), // Thinking: one brow up, that eye opens a little wider
+    const K = (i) => R * 0.9 * big * G.es[i] * (st === 'think' && i ? 1.12 : 1), // Thinking: one brow up, that eye opens a little wider
       rimC = mix(c, 0.64), seed = (G.seed || 1) * 31;
     const open = st !== 'idle' && st !== 'done';
     const [lx, ly] = LOOK[st] || [0, 0], px = lx * u, py = ly * u;
     // pupils: the same size in both eyes; small when calm (Error too), bigger when alert (Needs approval)
-    const pr = (i) => st === 'wait' ? R * 0.9 * 1.1 * 0.58 : R * 0.9 * 0.46;
+    const pr = (i) => st === 'err' ? R * 0.9 * 0.32 : st === 'wait' ? R * 0.9 * 1.1 * 0.58 : R * 0.9 * 0.46;
     const [L, Rb] = BROW[st];
     let out = '';
     ex.forEach((x, i) => {
@@ -195,7 +199,7 @@
       const m = st === 'think' ? 1.15 : st === 'err' ? 1.1 : 0.8, xo = x - side * hw, xi = x + side * hw, yo = y0 + outer * m, yi = y0 + inner * m;
       // the ridge: a lighter roll of body clay that casts a soft crease shadow on the forehead below it
       // Error bows the ridge the other way, a U that sags onto the lid
-      const rw = st === 'err' ? 2.3 : 1.9, ra = st === 'err' ? -sag * 0.7 : sag, rs = side > 0 ? snake(xo, yo, xi, yi, rw, seed + 3 + i, ra) : snake(xi, yi, xo, yo, rw, seed + 3 + i, ra);
+      const rw = st === 'err' ? 2.7 : 1.9, ra = st === 'err' ? -sag * 0.7 : sag, rs = side > 0 ? snake(xo, yo, xi, yi, rw, seed + 3 + i, ra) : snake(xi, yi, xo, yo, rw, seed + 3 + i, ra);
       const ridge = `<g transform="translate(0 .75)" fill="#000" fill-opacity=".22">${rs}</g>` + P.piece(rs, st === 'err' ? mix(c, 0.55) : mix(c, 1.2)); // Error: a dark worried brow
       // Thinking plays out as an expression: from a neutral face the ridge lifts (or lowers), the lid narrows, the eyes roll up
       const d0 = ((BROW.run[i][0] * 0.8 + BROW.run[i][1] * 0.8) - (inner + outer) * m) * 0.5;
