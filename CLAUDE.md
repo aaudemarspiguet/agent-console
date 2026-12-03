@@ -1,4 +1,4 @@
-# Agent Console (working title "Deck")
+# Pipdeck
 
 A free iPhone deck for coding agents, with a tray agent on the Windows PC.
 
@@ -6,6 +6,7 @@ A free iPhone deck for coding agents, with a tray agent on the Windows PC.
 
 1. `docs/HANDOFF.md`: current state, known defects, and the task list in order. Start here.
 2. `product-brief.md`: the requirements. IDs such as K-2 or E-5 refer to it.
+3. `docs/DUET-HANDOFF.md`: a short summary of the brief 37 redesign and the next app task.
 
 ## Layout
 
@@ -22,7 +23,7 @@ A free iPhone deck for coding agents, with a tray agent on the Windows PC.
 - Phone app in Expo Go: `pnpm --filter mobile go`
 - Type check everything: `pnpm typecheck`
 - PC script: `pnpm agent`
-- Deck's hooks in `~/.claude/settings.json`: `pnpm agent --install-hooks` or `--remove-hooks`; add `--dry-run` to see the diff only. Ask the user before writing their real file.
+- Pipdeck's hooks in `~/.claude/settings.json`: `pnpm agent --install-hooks` or `--remove-hooks`; add `--dry-run` to see the diff only. Ask the user before writing their real file.
 - A stand-in phone for testing the agent: `pnpm --filter agent watch`
 - Add an Expo library: `pnpm exec expo install <package>`, run inside `apps/mobile`
 

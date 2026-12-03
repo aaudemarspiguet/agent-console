@@ -1,0 +1,45 @@
+<!-- @dsCard height=288 -->
+<div class="cv">
+  <style>
+    .cv{position:relative;width:960px;height:288px;overflow:hidden;background:var(--plate-slab)}
+    .cv svg{position:absolute;left:0;top:0}
+    .cv .k{rx:var(--cap)}
+    .cv .act{fill:var(--key-action)}
+    .cv .glass{fill:var(--key-glass-face)}
+    .cv .allow{fill:var(--key-primary)}
+    .cv .b1{fill:var(--bot-body-1)}
+    .cv .b4{fill:var(--bot-body-4)}
+    .cv .b5{fill:var(--bot-body-5)}
+    .cv .well{fill:var(--plate-well-floor);rx:var(--well)}
+    .cv h1{position:absolute;left:48px;bottom:74px;margin:0;font-family:var(--font-sans);font-size:100px;line-height:.92;font-weight:600;letter-spacing:-2px;color:var(--island-text);max-width:440px}
+    .cv p{position:absolute;left:50px;bottom:44px;margin:0;font-family:var(--font-sans);font-size:14px;line-height:18px;color:var(--island-text-secondary);max-width:440px}
+  </style>
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: bot-body-1, bot-body-4, bot-body-5 (three lit number keys), key-primary (Allow, 2 x 2), key-action and key-glass-face for the rest
+      arrangement: the deck's own key grid, 5 x 4, from x 500 to 940, wells 10 apart (grid-gap), 22 from the top
+      pattern: geometric, modular, dense UI: tiles cut by the radius tokens, merged two-wide like the wide keys; Pipdeck is its key grid
+      scales: grid-gap 10, cap-inset-side 3, well 13, cap 10
+    -->
+    <g transform="translate(500 22)">
+      <!-- wells: 80 x 56 cells, 10 apart; caps inset 3 -->
+      <rect class="well" x="0" y="0" width="80" height="56"/><rect class="k b1" x="3" y="3" width="74" height="47"/>
+      <rect class="well" x="90" y="0" width="80" height="56"/><rect class="k glass" x="93" y="3" width="74" height="47"/>
+      <rect class="well" x="180" y="0" width="80" height="56"/><rect class="k b4" x="183" y="3" width="74" height="47"/>
+      <rect class="well" x="270" y="0" width="170" height="56"/><rect class="k act" x="273" y="3" width="164" height="47"/>
+      <rect class="well" x="0" y="66" width="80" height="56"/><rect class="k glass" x="3" y="69" width="74" height="47"/>
+      <rect class="well" x="90" y="66" width="80" height="56"/><rect class="k b5" x="93" y="69" width="74" height="47"/>
+      <rect class="well" x="180" y="66" width="80" height="56"/><rect class="k glass" x="183" y="69" width="74" height="47"/>
+      <rect class="well" x="270" y="66" width="170" height="122"/><rect class="k allow" x="273" y="69" width="164" height="113"/>
+      <rect class="well" x="0" y="132" width="80" height="56"/><rect class="k act" x="3" y="135" width="74" height="47"/>
+      <rect class="well" x="90" y="132" width="80" height="56"/><rect class="k act" x="93" y="135" width="74" height="47"/>
+      <rect class="well" x="180" y="132" width="80" height="56"/><rect class="k act" x="183" y="135" width="74" height="47"/>
+      <rect class="well" x="0" y="198" width="170" height="56"/><rect class="k act" x="3" y="201" width="164" height="47"/>
+      <rect class="well" x="180" y="198" width="80" height="56"/><rect class="k act" x="183" y="201" width="74" height="47"/>
+      <rect class="well" x="270" y="198" width="170" height="56"/><rect class="k act" x="273" y="201" width="164" height="47"/>
+    </g>
+  </svg>
+  <h1>Pipdeck</h1>
+  <p>A deck for your coding agents, on the phone beside your keyboard.</p>
+</div>
+<script>/* static cover */</script>
