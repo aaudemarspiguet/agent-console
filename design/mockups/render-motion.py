@@ -61,9 +61,11 @@ with sync_playwright() as pw:
     hold(8)
     print('frames', n)
 
-    for scene, name in (('Island3', 'request'), ('Island6', 'transcript'), ('Island8', 'session'), ('Island7', 'result'), ('Pair', 'pair'), ('Empty', 'empty')):
+    # The same deck with the camera on the right, where the plate is mirrored: the number keys must still read 1 2 3.
+    for scene, name in (('Island3', 'request'), ('Island6', 'transcript'), ('Island8', 'session'), ('Island7', 'result'), ('Pair', 'pair'), ('Empty', 'empty'),
+                        ('Empty', 'empty-right'), ('Island8', 'session-right')):
         p = browser.new_page(viewport={'width': W, 'height': H}, device_scale_factor=2)
-        p.goto(f'{BASE}?scene={scene}')
+        p.goto(f'{BASE}?scene={scene}' + ('&side=right' if name.endswith('-right') else ''))
         p.wait_for_timeout(2500)
         if name == 'pair':
             # The camera box is black on black on the web (no camera): tint it so its corners show in the still.

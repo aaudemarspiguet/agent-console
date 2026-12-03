@@ -47,7 +47,7 @@ jobs:
           path: stills/
       - name: Hand the stills over on a branch of their own
         run: |
-          mkdir out && cp stills/list.png stills/session1.png stills/session2.png stills/request.png stills/transcript.png stills/session.png stills/result.png stills/pair.png stills/empty.png stills/jiggle-*.png stills/motion.mp4 stills/motion-quarter-speed.mp4 out/
+          mkdir out && cp stills/list.png stills/session1.png stills/session2.png stills/request.png stills/transcript.png stills/session.png stills/result.png stills/pair.png stills/empty.png stills/empty-right.png stills/session-right.png stills/jiggle-*.png stills/motion.mp4 stills/motion-quarter-speed.mp4 out/
           cp stills/seq-0*.png out/
           cd out
           git init -q -b motion-stills-out
