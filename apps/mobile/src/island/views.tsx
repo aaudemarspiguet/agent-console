@@ -147,7 +147,7 @@ function List({ s, side, still }: ViewProps) {
 
 /**
  * Board IslandPair: pairing with the PC (C-1). The text is the board's; the
- * camera's view fills the space under it, and the first Deck code it sees pairs.
+ * camera's view fills the space under it, and the first Pipdeck code it sees pairs.
  * The PC side today is `pnpm agent`, which prints the code in its terminal (the
  * tray agent's "Pair a Phone" comes later).
  */
@@ -164,7 +164,7 @@ function Pair({ side }: ViewProps) {
   return (
     <Full side={side}>
       <Text style={[type.title, styles.pairTitle]}>Pair With Your PC</Text>
-      <Text style={[type.sub, styles.pairLine]}>Open Deck on your PC and choose Pair a Phone.</Text>
+      <Text style={[type.sub, styles.pairLine]}>Open Pipdeck on your PC and choose Pair a Phone.</Text>
       <Text style={[type.sub, styles.pairLine]}>{"Point this phone at the code on the PC's screen."}</Text>
       <Text style={[type.sub, styles.pairLine, { color: GREY }]}>Both must be on the same Wi-Fi network. You do this once.</Text>
       <View style={[styles.box, styles.camera]}>
@@ -180,7 +180,7 @@ function Pair({ side }: ViewProps) {
           />
         ) : null}
       </View>
-      <Foot>{denied ? 'Deck needs the camera. Allow it in Settings.' : 'Looking for a code'}</Foot>
+      <Foot>{denied ? 'Pipdeck needs the camera. Allow it in Settings.' : 'Looking for a code'}</Foot>
     </Full>
   );
 }

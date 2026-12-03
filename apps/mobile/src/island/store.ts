@@ -502,7 +502,7 @@ class IslandStore {
     const cards: Record<SpeechProblem, [string, string]> = {
       unavailable: ['Voice works on the phone', 'Use a saved reply here.'],
       asking: ['Allow the microphone', 'Then hold redirect again to talk.'],
-      notAllowed: ['Deck cannot listen', 'Turn on Microphone and Speech Recognition for Deck in Settings.'],
+      notAllowed: ['Pipdeck cannot listen', 'Turn on Microphone and Speech Recognition for Pipdeck in Settings.'],
       noOnDevice: ['No on-device speech', 'This iPhone cannot turn English speech into text on the device.'],
       noSpeech: ["Didn't catch that", 'Hold redirect, speak, then let go.'],
       interrupted: ['Listening stopped', 'Something else took the microphone.'],

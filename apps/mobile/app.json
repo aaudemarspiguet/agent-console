@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Deck",
+    "name": "Pipdeck",
     "slug": "agent-console",
     "scheme": "agentconsole",
     "version": "0.1.0",
@@ -11,8 +11,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "dev.amoghmade.agentconsole",
       "infoPlist": {
-        "NSSpeechRecognitionUsageDescription": "Deck turns your spoken reply into text on this phone.",
-        "NSMicrophoneUsageDescription": "Deck listens while you hold the Redirect key, to turn your reply into text.",
+        "NSSpeechRecognitionUsageDescription": "Pipdeck turns your spoken reply into text on this phone.",
+        "NSMicrophoneUsageDescription": "Pipdeck listens while you hold the Redirect key, to turn your reply into text.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -33,14 +33,14 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Deck uses the camera to scan the pairing code shown on your PC."
+          "cameraPermission": "Pipdeck uses the camera to scan the pairing code shown on your PC."
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Deck listens while you hold the Redirect key, to turn your reply into text.",
-          "speechRecognitionPermission": "Deck turns your spoken reply into text on this phone."
+          "microphonePermission": "Pipdeck listens while you hold the Redirect key, to turn your reply into text.",
+          "speechRecognitionPermission": "Pipdeck turns your spoken reply into text on this phone."
         }
       ],
       "expo-widgets",

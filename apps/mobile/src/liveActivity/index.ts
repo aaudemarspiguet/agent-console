@@ -14,7 +14,7 @@ import type { DeckActivityProps } from './DeckActivity';
  * - **Once Deck is suspended** nothing can update it from the phone (brief,
  *   "Stay connected in the background"). Each update therefore carries a stale
  *   date a little ahead; when Deck stops refreshing, iOS marks the activity stale
- *   and the layout shows "Open Deck to see the latest" instead of old numbers.
+ *   and the layout shows "Open Pipdeck to see the latest" instead of old numbers.
  *   Keeping it live in the background needs pushes from the PC agent (open).
  * - **Allow and Deny** in the expanded island run through Apple's
  *   LiveActivityIntent, which iOS runs in Deck's own process, and reach

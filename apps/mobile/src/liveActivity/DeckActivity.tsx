@@ -71,7 +71,7 @@ const DeckActivity = (props: DeckActivityProps, environment: LiveActivityEnviron
     </HStack>
   );
   const summary = stale
-    ? 'Open Deck to see the latest.'
+    ? 'Open Pipdeck to see the latest.'
     : waiting
       ? `${props.project ?? 'A session'} needs approval`
       : `${props.sessions} sessions, ${props.working ? 'working' : 'all quiet'}`;
@@ -135,7 +135,7 @@ const DeckActivity = (props: DeckActivityProps, environment: LiveActivityEnviron
         <VStack spacing={8}>
           {dots(18)}
           <Text modifiers={[font({ size: 12 }), foregroundStyle(grey)]}>
-            {stale ? 'Deck is not running, so this may be out of date. Tap to open it.' : 'Tap to open Deck.'}
+            {stale ? 'Pipdeck is not running, so this may be out of date. Tap to open it.' : 'Tap to open Pipdeck.'}
           </Text>
         </VStack>
       ),
