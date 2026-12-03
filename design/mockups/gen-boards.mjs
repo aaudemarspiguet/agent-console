@@ -305,7 +305,11 @@ const use = (pct, label, d = 30, sw = 3.5) => {
   const r = (d - sw) / 2, C = 2 * Math.PI * r, m = d / 2;
   return `<span class="use" role="img" aria-label="${label}" style="width: ${d}px; height: ${d}px"><svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}"><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="${sw}"/><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="${T.color.badge.amber.fg}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(2)} ${C.toFixed(2)}"/></svg><b>${pct}</b></span>`;
 };
-const titleRow = (title) => `      <div style="display: flex; align-items: center; padding: 0 4px 6px; flex: none"><span class="big lt" style="flex-grow: 1">${title}</span>${marks(62, 'Closest limit: Claude Code, 62% of its 5-hour window')}</div>`;
+// The list's marks sit under the centre of the screen's top-right corner (the user, 2026-12-03: move them left for
+// neater space): a mark centred on the corner's centre line keeps the same gap to the curve as to the top edge, so it
+// is never tucked into the curve. Right inset of the last mark = corner radius - half a mark.
+const MARKS_RIGHT = SCREEN_R - MARK / 2;
+const titleRow = (title) => `      <div style="display: flex; align-items: center; padding: 0 ${MARKS_RIGHT - LIST_PAD.right}px 6px ${LIST_ROW_X}px; flex: none"><span class="big lt" style="flex-grow: 1">${title}</span>${marks(62, 'Closest limit: Claude Code, 62% of its 5-hour window')}</div>`;
 // open: a frame part-way through opening a session (the user, 2026-12-03): while the screen widens like a window
 // being resized, the other rows fade, the chosen row slides up to the top row, and its action box slides up from
 // under the screen's bottom edge. t is how far along (0 to 1); box is the box's html.
