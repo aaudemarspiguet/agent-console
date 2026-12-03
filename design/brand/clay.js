@@ -270,11 +270,11 @@
 
     const S = st === 'enter' ? 'wait' : st, f = face(S, P, c, G, id), X = PARTS.extra[K.extra || 'none'];
     const ny = 1.6 + (G.cy - 13.6) + G.ndy, topDy = 16.4 - 2 * G.hh;
-    const nose = `<g transform="translate(12 14.6) scale(${G.ns.toFixed(2)}) translate(-12 -14.6)">${PARTS.nose[K.nose].draw(P, c, G)}</g>`;
+    // No noses (the user, 2026-12-03: "Clay, no noses"). A character still carries one, so dealing is unchanged, but it is not drawn.
     const body = PARTS.ears[K.ears || 'none'].draw(P, c, G) + `<path d="${d}" fill="${P.grad(c)}"/>` + shade +
       `<g transform="translate(0 ${topDy.toFixed(2)})">${PARTS.top[K.top].draw(P, c, G)}</g>` + // hair and hats first: the eyes and ridges always sit on top
       f.cheeks + f.eyes + (X.over ? X.draw(P, c, G) : '') +
-      `<g transform="translate(0 ${ny.toFixed(2)})">${nose}${X.over || X.late ? '' : X.draw(P, c, G)}</g>` + (X.late ? X.draw(P, c, G) : '');
+      `<g transform="translate(0 ${ny.toFixed(2)})">${X.over || X.late ? '' : X.draw(P, c, G)}</g>` + (X.late ? X.draw(P, c, G) : '');
     const zz = S === 'idle' ? [1, 2].map((n) => `<g transform="translate(${(12 + G.hw * 0.5).toFixed(2)} ${(G.cy - G.hh * 0.85).toFixed(2)})"><g class="z z${n}">${Z(P)}</g></g>`).join('') : '';
     const style = `--d:${(-Math.random() * 3).toFixed(2)}s;--b:${(3.8 + Math.random() * 2.6).toFixed(2)}s;${opts.style || ''}`;
     return `<svg class="clay ${st} ${opts.className || ''}" viewBox="0 0 24 24" style="${style}" role="img" aria-label="${LABEL[S] || ''}"><defs>${P.defs.join('')}</defs>` +

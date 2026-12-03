@@ -47,7 +47,7 @@
   <h1>Clay bots</h1>
   <p>Every running session is its own little handmade clay character: lumpy, grainy, thumb-dented, all in the same clay and lit the same way, with no drawn lines. The eyes lead the expression: each sits in a socket rim with an eyelid and a brow ridge of clay above it. Only a bot that needs approval moves much; the rest stay calm so the island stays quiet.</p>
   <div class="rules">
-    <div class="rule"><b>The character says which session</b>A colour, a set of parts (hair or hat, nose, ears, an extra), a hair colour, a head shape and its own proportions (eye size and spacing, ridges, nose), dealt at random when the session starts. No two running bots share a colour or a hairdo.</div>
+    <div class="rule"><b>The character says which session</b>A colour, a set of parts (hair or hat, ears, an extra), a hair colour, a head shape and its own proportions (eye size and spacing, ridges), dealt at random when the session starts. No two running bots share a colour or a hairdo. No noses.</div>
     <div class="rule"><b>Eyes, lids and ridges say the state</b>Asleep with drifting Zs, a raised brow while thinking, calm lids while running, wide open, happy, or worried. Only Needs approval jumps; the others hold still apart from the eyes.</div>
     <div class="rule"><b>The key light keeps the bot's colour</b>Its number key on the plate glows in the bot's colour, and the light's rhythm repeats the state.</div>
   </div>
@@ -85,7 +85,7 @@
   const STATES = Object.keys(LABEL);
   document.getElementById('hero').innerHTML = SIX.map((K, i) => draw(K, ['wait', 'done', 'think', 'run', 'idle', 'err'][i])).join('');
   document.getElementById('grid').innerHTML = `<tr><th></th>${STATES.map((s) => `<th>${LABEL[s]}</th>`).join('')}</tr>` +
-    SIX.map((K, i) => `<tr><td class="k"><b>Session ${i + 1}</b><span>${[PARTS.top[K.top].name, PARTS.nose[K.nose].name, PARTS.extra[K.extra].name].filter(Boolean).join(', ')}</span></td>${STATES.map((s) => `<td class="cell">${draw(K, s)}</td>`).join('')}</tr>`).join('');
+    SIX.map((K, i) => `<tr><td class="k"><b>Session ${i + 1}</b><span>${[PARTS.top[K.top].name, PARTS.extra[K.extra].name].filter(Boolean).join(', ')}</span></td>${STATES.map((s) => `<td class="cell">${draw(K, s)}</td>`).join('')}</tr>`).join('');
 
   // island and plate
   const TITLES = ['Handoff review', 'web-app', 'docs-site', 'infra', 'mobile-app', 'data-jobs'];
@@ -109,7 +109,7 @@
   const group = (key, title) => `<h3>${title}</h3><div class="lib">${Object.entries(PARTS[key]).filter(([k]) => k !== 'none').map(([k, p], i) => `<figure>${draw({ ...base, color: SIX[i % 6].color, [key]: k, ...(key === 'top' ? {} : { top: 'tuft' }) }, 'wait')}${p.name}</figure>`).join('')}</div>`;
   const deal = () => { document.getElementById('rand').innerHTML = Array.from({ length: 12 }, (_, i) => { const K = assign([]); return `<figure>${draw(K, ['wait', 'run', 'think', 'idle', 'done', 'err'][i % 6])}${LABEL[['wait', 'run', 'think', 'idle', 'done', 'err'][i % 6]]}</figure>`; }).join(''); };
   document.getElementById('reroll').onclick = deal; deal();
-  document.getElementById('lib').innerHTML = group('top', 'Hair and hats') + group('nose', 'Noses') + group('ears', 'Ears') + group('extra', 'Extras');
+  document.getElementById('lib').innerHTML = group('top', 'Hair and hats') + group('ears', 'Ears') + group('extra', 'Extras');
 </script>
 </body>
 </html>

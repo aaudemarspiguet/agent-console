@@ -14,6 +14,7 @@ export type ClayState = 'idle' | 'think' | 'run' | 'wait' | 'done' | 'err';
 export interface Character {
   color: string;
   top: TopId;
+  /** Dealt but not drawn: the bots have no noses. */
   nose: NoseId;
   ears: EarsId;
   extra: ExtraId;
@@ -313,11 +314,11 @@ export function drawClay(K: Character, st: ClayState, F: Frame = {}): string {
 
   const f = face(st, P, c, G, id, F), X: Part = EXTRA[K.extra || 'none'];
   const ny = 1.6 + (G.cy - 13.6) + G.ndy, topDy = 16.4 - 2 * G.hh;
-  const nose = `<g transform="translate(12 14.6) scale(${G.ns.toFixed(2)}) translate(-12 -14.6)">${(NOSE[K.nose] as Part).draw(P, c, G)}</g>`;
+  // No noses (the user, 2026-12-03: "Clay, no noses"). A character still carries one, so dealing is unchanged, but it is not drawn.
   const body = (EARS[K.ears || 'none'] as Part).draw(P, c, G) + `<path d="${d}" fill="${P.grad(c)}"/>` + shade +
     `<g transform="translate(0 ${topDy.toFixed(2)})">${(TOP[K.top] as Part).draw(P, c, G)}</g>` + // hair and hats first: the eyes and ridges always sit on top
     f.cheeks + f.eyes + (X.over ? X.draw(P, c, G) : '') +
-    `<g transform="translate(0 ${ny.toFixed(2)})">${nose}${X.over || X.late ? '' : X.draw(P, c, G)}</g>` + (X.late ? X.draw(P, c, G) : '');
+    `<g transform="translate(0 ${ny.toFixed(2)})">${X.over || X.late ? '' : X.draw(P, c, G)}</g>` + (X.late ? X.draw(P, c, G) : '');
   const svg = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs>${P.defs.join('')}</defs>${body}</svg>`;
   return st === 'idle' ? grey(svg) : svg;
 }
