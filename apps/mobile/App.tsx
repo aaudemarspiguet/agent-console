@@ -7,6 +7,7 @@ import { Measure } from './src/Measure';
 import { Materials } from './src/materials/Materials';
 import { startLive } from './src/link/live';
 import { startLiveActivity } from './src/liveActivity';
+import { startUpdates } from './src/updates';
 
 /**
  * Which screen to show. 'deck' is the app. 'measure' is the measuring screen from
@@ -26,6 +27,8 @@ export default function App() {
   // The real Dynamic Island and Lock Screen, while Deck is not on screen (K-12).
   // Does nothing on the web or in a build without expo-widgets' native code.
   useEffect(() => (SCREEN === 'deck' ? startLiveActivity() : undefined), []);
+  // New JavaScript from the cloud, without a laptop (EAS Update; .github/workflows/pipdeck-ios.yml).
+  useEffect(() => startUpdates(), []);
   // The PC link: pairing, sessions and requests (handoff T15).
   useEffect(() => (SCREEN === 'deck' ? startLive() : undefined), []);
 
