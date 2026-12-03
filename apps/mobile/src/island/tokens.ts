@@ -9,13 +9,23 @@ import T from '../../../../design/system/tokens.json';
 export { T };
 
 /**
- * The corner rule (tokens layout.concentric): close to the outer corner, inner =
- * outer - inset, never below half the outer corner. With unequal insets the smaller
- * sets it.
+ * The corner rule (tokens layout.concentric, the user's reference chart, 2026-12-03). d is the distance
+ * between the edges. Close: concentric, inner = outer - d. Then held at half the outer corner, never
+ * below. Far: eases back to the shape's own radius, linearly from d = 1.25 x outer to d = 2 x outer.
+ * With unequal insets on a corner's two sides, the smaller sets the concentric part and the larger the
+ * ease. Without `own` it is the close part alone. The same as design/mockups/gen-boards.mjs.
  */
-export function concentric(outer: number, insets: number[]) {
-  return Math.max(outer / 2, outer - Math.min(...insets));
+export function concentric(outer: number, insets: number[], { border = 0, own }: { border?: number; own?: number } = {}) {
+  const near = border + Math.min(...insets);
+  const far = border + Math.max(...insets);
+  const nested = Math.max(outer / 2, outer - near);
+  if (own === undefined) return nested;
+  const t = Math.min(1, Math.max(0, (far - 1.25 * outer) / (0.75 * outer)));
+  return nested + (own - nested) * t;
 }
+
+/** The rule outward: the shape around a corner keeps the centre, inner + border + gap. */
+export const around = (inner: number, gap: number, border = 0) => inner + border + gap;
 
 const ISL = T.layout.island;
 /** Always full height since brief 37: 366, 18 from the top and bottom (K-7). */
@@ -23,6 +33,9 @@ export const HEIGHT = ISL.narrow.h;
 export const NARROW_WIDTH = ISL.narrow.w;
 /** The screen's corner runs parallel to the display's: 62 - 14 = 48. */
 export const SCREEN_R = concentric(T.device.displayCorner, [ISL.inset.camera, ISL.inset.topBottom]);
+/** The screen's opening in the slab: 3 points round it, corner 48 + 3 = 51. */
+export const OPENING_GAP = T.layout.slab.islandOpeningGap;
+export const OPENING_R = around(SCREEN_R, OPENING_GAP);
 /** Content clears the camera cutout by 7 points (the user, 2026-12-03). */
 export const PAD_CAMERA = T.device.cameraCutout.x + T.device.cameraCutout.w - ISL.x + 7;
 

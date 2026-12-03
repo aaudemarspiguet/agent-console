@@ -91,6 +91,17 @@ const SCENES: Record<string, (s: IslandState) => void> = {
     s.view = 'result';
     s.card = { tone: 'green', glyph: 'check', title: 'Follow-up queued', sub: 'api-server gets it when its turn ends' };
   },
+  /** Pairing, for checking the camera box's corners. */
+  Pair: (s) => {
+    s.open = true;
+    s.view = 'pair';
+  },
+  /** The list with no agents yet. */
+  Empty: (s) => {
+    s.sessions = {};
+    s.open = true;
+    s.view = 'list';
+  },
 };
 
 if (scene && SCENES[scene]) SCENES[scene](island.s);

@@ -100,7 +100,7 @@ export function Deck() {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: T.color.plate.slab,
+    backgroundColor: T.color.plate.finish,
   },
   plate: {
     position: 'absolute',

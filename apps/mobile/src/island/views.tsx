@@ -1,5 +1,17 @@
-import { useEffect, useRef } from 'react';
-import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import {
+  PanResponder,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type LayoutRectangle,
+  type ScrollViewProps,
+  type ViewProps as RNViewProps,
+} from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { parsePairing } from '../link/client';
@@ -12,6 +24,7 @@ import {
   BADGE,
   BOT,
   COLOR,
+  concentric,
   control,
   DOTS,
   DOTS_BOTTOM,
@@ -23,6 +36,7 @@ import {
   NARROW_WIDTH,
   PAD_CAMERA,
   ROW,
+  SCREEN_R,
   T,
   text,
   TY,
@@ -129,9 +143,60 @@ function Header({ s, n, sub }: { s: IslandState; n: number; still?: boolean; sub
   );
 }
 
+/** The size of the view a box sits in, so its corners can follow the screen's (tokens layout.concentric). */
+const FullSize = createContext<{ w: number; h: number } | null>(null);
+
 /** A view at full height. Views about an agent keep room at the bottom for its resting pip; pairing has none. */
 function Full({ side, pip = true, children }: { side: Side; pip?: boolean; children: React.ReactNode }) {
-  return <View style={[styles.full, pip ? styles.fullPip : null, pad(side, PAD_CAMERA, VIEW_PAD.far)]}>{children}</View>;
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const measure = (e: LayoutChangeEvent) => {
+    const { width: w, height: h } = e.nativeEvent.layout;
+    setSize((old) => (old && old.w === w && old.h === h ? old : { w, h }));
+  };
+  return (
+    <View onLayout={measure} style={[styles.full, pip ? styles.fullPip : null, pad(side, PAD_CAMERA, VIEW_PAD.far)]}>
+      <FullSize.Provider value={size}>{children}</FullSize.Provider>
+    </View>
+  );
+}
+
+/**
+ * A box's corners by the corner rule, from where it sits on the screen: a corner close to the screen's
+ * corner nests in it (48 - d, never below 24), one far from it eases back to the box's own 12 (the user's
+ * reference chart, 2026-12-03). Never rounder than half the box. Until laid out, the box's own corner.
+ */
+function useBoxCorners() {
+  const parent = useContext(FullSize);
+  const [at, setAt] = useState<LayoutRectangle | null>(null);
+  const onLayout = (e: LayoutChangeEvent) => {
+    const l = e.nativeEvent.layout;
+    setAt((old) => (old && old.x === l.x && old.y === l.y && old.width === l.width && old.height === l.height ? old : l));
+  };
+  if (!parent || !at) return { onLayout, corners: null };
+  const top = at.y;
+  const bottom = parent.h - at.y - at.height;
+  const left = at.x;
+  const right = parent.w - at.x - at.width;
+  const r = (a: number, b: number) => Math.min(at.width / 2, at.height / 2, concentric(SCREEN_R, [a, b], { own: BOX.r }));
+  return {
+    onLayout,
+    corners: {
+      borderTopLeftRadius: r(top, left),
+      borderTopRightRadius: r(top, right),
+      borderBottomLeftRadius: r(bottom, left),
+      borderBottomRightRadius: r(bottom, right),
+    },
+  };
+}
+
+/** The grey box (layout.control.box), its corners by the corner rule. It must be a direct child of Full. */
+function Box({ style, ...props }: RNViewProps) {
+  const { onLayout, corners } = useBoxCorners();
+  return <View {...props} onLayout={onLayout} style={[styles.box, style, corners]} />;
+}
+function BoxScroll({ style, ...props }: ScrollViewProps) {
+  const { onLayout, corners } = useBoxCorners();
+  return <ScrollView {...props} onLayout={onLayout} style={[styles.box, style, corners]} />;
 }
 
 /** The line under a header that says what the box holds. */
@@ -251,7 +316,7 @@ function Pair({ side }: ViewProps) {
     <Full side={side} pip={false}>
       <Text style={[styles.title, styles.pairTitle]}>Pair with your PC</Text>
       <Text style={[styles.sub, styles.pairLine]}>Open Pipdeck on your PC and choose Pair a Phone, then point this phone at its code.</Text>
-      <View style={[styles.box, styles.camera]}>
+      <Box style={styles.camera}>
         {permission?.granted && Platform.OS !== 'web' ? (
           <CameraView
             style={StyleSheet.absoluteFill}
@@ -263,7 +328,7 @@ function Pair({ side }: ViewProps) {
             }}
           />
         ) : null}
-      </View>
+      </Box>
       {denied ? <Foot>Pipdeck needs the camera. Allow it in Settings.</Foot> : null}
     </Full>
   );
@@ -277,9 +342,9 @@ function RequestView({ s, side, still }: ViewProps) {
     <Full side={side}>
       <Header s={s} n={req.session} still={still} />
       <Line>{req.verb}</Line>
-      <ScrollView style={styles.box} contentContainerStyle={styles.boxCode}>
+      <BoxScroll contentContainerStyle={styles.boxCode}>
         <Text style={styles.code}>{req.body}</Text>
-      </ScrollView>
+      </BoxScroll>
       <Foot>{`Request 1 of ${s.queue.length}`}</Foot>
     </Full>
   );
@@ -298,12 +363,12 @@ function Listening({ s, side, still }: ViewProps) {
           <Text style={[styles.sub, { color: COLOR.listening }]}>Listening</Text>
         </View>
       </Line>
-      <View style={[styles.box, styles.boxSay]}>
+      <Box style={styles.boxSay}>
         <Text style={[styles.say, { color: COLOR.textSecondary }]}>
           {talk.text}
           {!talk.ending && <Caret still={still} />}
         </Text>
-      </View>
+      </Box>
     </Full>
   );
 }
@@ -317,9 +382,9 @@ function Transcript({ s, side, still }: ViewProps) {
     <Full side={side}>
       <Header s={s} n={tr.target.session} still={still} />
       <Line>{label}</Line>
-      <ScrollView style={styles.box} contentContainerStyle={styles.boxSay}>
+      <BoxScroll contentContainerStyle={styles.boxSay}>
         <Text style={styles.say}>{tr.text}</Text>
-      </ScrollView>
+      </BoxScroll>
     </Full>
   );
 }
@@ -348,7 +413,7 @@ function SessionView({ s, side, still }: ViewProps) {
     <Full side={side}>
       <Header s={s} n={n} still={still} />
       <Line>Last reply</Line>
-      <View style={[styles.box, styles.boxBody]}>
+      <Box style={styles.boxBody}>
         <ScrollView style={styles.grow}>
           <Text style={styles.body}>{reply || (working ? 'Nothing written yet this turn.' : 'No reply to show.')}</Text>
         </ScrollView>
@@ -369,7 +434,7 @@ function SessionView({ s, side, still }: ViewProps) {
             ) : null}
           </View>
         ) : null}
-      </View>
+      </Box>
     </Full>
   );
 }
@@ -429,9 +494,9 @@ function ResultView({ s, side, still }: ViewProps) {
       <Header s={s} n={n} still={still} />
       <Line>{resultLine}</Line>
       {card.box ? (
-        <ScrollView style={styles.box} contentContainerStyle={card.box.kind === 'code' ? styles.boxCode : styles.boxSay}>
+        <BoxScroll contentContainerStyle={card.box.kind === 'code' ? styles.boxCode : styles.boxSay}>
           <Text style={card.box.kind === 'code' ? styles.code : styles.say}>{card.box.text}</Text>
-        </ScrollView>
+        </BoxScroll>
       ) : (
         <Text style={[styles.sub, styles.resultSub]}>{card.sub}</Text>
       )}

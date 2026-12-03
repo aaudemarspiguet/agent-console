@@ -1,9 +1,9 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { Side } from '../useCameraSide';
 import { island, type IslandState, type View as IslandView } from './store';
 import { HEIGHT, NARROW_WIDTH, OpenView, PIP } from './views';
-import { SCREEN_R } from './tokens';
+import { OPENING_GAP, OPENING_R, SCREEN_R } from './tokens';
 import { characterFor } from './characters';
 import { Pip, moodOf } from './pip';
 
@@ -173,8 +173,15 @@ export function Island({ s, side, inset, plateHeight, still }: IslandProps) {
     outputRange: [HEIGHT, -ROLL_IN.past * HEIGHT, 0],
   });
 
+  // The jitter happens inside the screen's opening in the slab: a fixed window the size of the opening
+  // clips the screen, so it never slides out over the slab (the user, 2026-12-03). The drop shadow sits
+  // on a still layer under it, so the screen at rest looks as before.
+  const g = OPENING_GAP;
   return (
-    <Animated.View style={[styles.screen, { [side]: inset, top, width: NARROW_WIDTH, height: HEIGHT, borderRadius: SCREEN_R, transform: [{ translateX: shake }] }]}>
+    <>
+    <View pointerEvents="none" style={[styles.shadow, { [side]: inset, top, width: NARROW_WIDTH, height: HEIGHT, borderRadius: SCREEN_R }]} />
+    <View style={[styles.opening, { [side]: inset - g, top: top - g, width: NARROW_WIDTH + 2 * g, height: HEIGHT + 2 * g, borderRadius: OPENING_R }]}>
+    <Animated.View style={[styles.screen, { [side]: g, top: g, width: NARROW_WIDTH, height: HEIGHT, borderRadius: SCREEN_R, transform: [{ translateX: shake }] }]}>
       {/* A tap anywhere that no row takes moves a result on, hides a request, or leaves a session view (K-5). */}
       <Pressable style={StyleSheet.absoluteFill} onPress={island.tapIsland} accessible={false}>
         {gone ? (
@@ -190,6 +197,8 @@ export function Island({ s, side, inset, plateHeight, still }: IslandProps) {
       </Pressable>
       <RestingPip s={s} n={focusOf(s, s.view)} side={side} still={still} />
     </Animated.View>
+    </View>
+    </>
   );
 }
 
@@ -200,14 +209,25 @@ const styles = StyleSheet.create({
     width: PIP.size,
     height: PIP.size,
   },
-  screen: {
+  shadow: {
+    position: 'absolute',
+    zIndex: 3,
+    borderCurve: 'continuous',
+    boxShadow: '0 18px 44px rgba(0,0,0,0.6)',
+  },
+  opening: {
     position: 'absolute',
     zIndex: 4,
+    overflow: 'hidden',
+    borderCurve: 'continuous',
+  },
+  screen: {
+    position: 'absolute',
     backgroundColor: '#000000',
     overflow: 'hidden',
     // Apple's continuous corner, as the display's own (iOS only; the web draws a circular arc).
     borderCurve: 'continuous',
-    boxShadow: '0 0 0 1px rgba(255,255,255,0.07), 0 18px 44px rgba(0,0,0,0.6)',
+    boxShadow: '0 0 0 1px rgba(255,255,255,0.07)',
   },
   content: {
     position: 'absolute',
