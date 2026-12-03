@@ -1,0 +1,60 @@
+"""Records the screen's drum roll and resting pip from the web build, for a look before an update goes to the phone.
+
+Run by .github/workflows/render-motion-stills.yml against `expo export --platform web` served on :8765.
+The page's clock is stepped 40 ms at a time (25 fps), so every frame of a roll or a pop is caught however slow
+the screenshots are. Writes seq-NNN.png frames and stills into the folder given as argv[1]:
+list.png, session1.png, session2.png (the demo, after each roll has settled) and request.png, transcript.png,
+session.png, result.png (the boards' scenes, motion off).
+"""
+import os
+import sys
+
+from playwright.sync_api import sync_playwright
+
+out = sys.argv[1]
+os.makedirs(out, exist_ok=True)
+W, H = 874, 402  # iPhone landscape, points
+STEP = 40
+BASE = 'http://127.0.0.1:8765/'
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width': W, 'height': H}, device_scale_factor=2)
+    page.on('console', lambda m: m.type == 'error' and print('console:', m.text[:300]))
+    page.on('pageerror', lambda e: print('pageerror:', str(e)[:300]))
+    page.clock.install()
+    page.goto(BASE + '?demo')
+    for _ in range(60):  # let it load and settle, real time for the network, page time for the app
+        page.wait_for_timeout(100)
+        page.clock.run_for(100)
+    n = 0
+
+    def hold(frames):
+        global n
+        for _ in range(frames):
+            page.screenshot(path=f'{out}/seq-{n:03d}.png')
+            n += 1
+            page.clock.run_for(STEP)
+
+    def press(name):
+        page.get_by_role('button', name=name, exact=True).click()
+
+    hold(10)
+    page.screenshot(path=f'{out}/list.png')
+    press('Session 1')  # list to a session: the content rolls, the pip pops up
+    hold(30)
+    page.screenshot(path=f'{out}/session1.png')
+    press('Session 2')  # another agent: the text rolls, the old pip ducks and the new one pops
+    hold(32)
+    page.screenshot(path=f'{out}/session2.png')
+    press('Session 2')  # back to the list: the content rolls, the pip ducks and stays down
+    hold(24)
+    print('frames', n)
+
+    for scene, name in (('Island3', 'request'), ('Island6', 'transcript'), ('Island8', 'session'), ('Island7', 'result')):
+        p = browser.new_page(viewport={'width': W, 'height': H}, device_scale_factor=2)
+        p.goto(f'{BASE}?scene={scene}')
+        p.wait_for_timeout(2500)
+        p.screenshot(path=f'{out}/{name}.png')
+        p.close()
+    browser.close()
