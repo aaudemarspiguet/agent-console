@@ -51,9 +51,17 @@ with sync_playwright() as pw:
     page.screenshot(path=f'{out}/session2.png')
     press('Session 2')  # back to the list: the content rolls, the pip ducks and stays down
     hold(24)
+    # A key with nothing to do: the screen jitters toward the camera inside its opening, clipped at the frame.
+    press('send')
+    for i in range(4):
+        page.screenshot(path=f'{out}/jiggle-{i}.png')
+        page.screenshot(path=f'{out}/seq-{n:03d}.png')
+        n += 1
+        page.clock.run_for(STEP)
+    hold(8)
     print('frames', n)
 
-    for scene, name in (('Island3', 'request'), ('Island6', 'transcript'), ('Island8', 'session'), ('Island7', 'result')):
+    for scene, name in (('Island3', 'request'), ('Island6', 'transcript'), ('Island8', 'session'), ('Island7', 'result'), ('Pair', 'pair'), ('Empty', 'empty')):
         p = browser.new_page(viewport={'width': W, 'height': H}, device_scale_factor=2)
         p.goto(f'{BASE}?scene={scene}')
         p.wait_for_timeout(2500)
