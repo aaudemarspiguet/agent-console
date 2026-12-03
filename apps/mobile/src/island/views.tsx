@@ -3,7 +3,8 @@ import { PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View }
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { parsePairing } from '../link/client';
 import { AGENT_NAMES, EFFORT_LEVELS } from './demo';
-import { AgentIcon, Badge, Caret, GREY, PulseDot, StatusGlyph, statusOf, type } from './parts';
+import { Badge, Caret, GREY, PulseDot, StatusGlyph, statusOf, type } from './parts';
+import { Pip, moodOf, moodOfTone } from './pip';
 import { island, KEYS_PER_PAGE, type IslandState, type View as IslandView } from './store';
 import type { Side } from '../useCameraSide';
 
@@ -38,7 +39,7 @@ function Header({ s, n, still }: { s: IslandState; n: number; still: boolean }) 
   return (
     <View style={styles.header}>
       <Text style={type.number}>{n}</Text>
-      <AgentIcon agent={session.agent} size={28} />
+      <Pip mood={moodOf(session, pending)} size={28} still={still} />
       <View style={styles.texts}>
         <Text style={type.title} numberOfLines={1}>
           {session.project}
@@ -115,7 +116,7 @@ function List({ s, side, still }: ViewProps) {
               accessibilityLabel={`Session ${n}: ${session.project}, ${st.label}`}
             >
               <Text style={type.number}>{n}</Text>
-              <AgentIcon agent={session.agent} size={24} />
+              <Pip mood={moodOf(session, pending)} size={24} still={still} />
               <View style={styles.texts}>
                 <Text style={type.row} numberOfLines={1}>
                   {session.project}
@@ -210,11 +211,11 @@ function Listening({ s, side, still }: ViewProps) {
       </View>
       <View style={[styles.box, styles.boxInner]}>
         <Text style={[type.say, { color: GREY }]}>
-          {talk.words.slice(0, talk.heard).join(' ')}
-          <Caret still={still} />
+          {talk.text}
+          {!talk.ending && <Caret still={still} />}
         </Text>
       </View>
-      <Foot>Let go of the key when you finish.</Foot>
+      <Foot>{talk.ending ? 'Finishing the transcript.' : 'Let go of the key when you finish.'}</Foot>
     </Full>
   );
 }
@@ -243,7 +244,18 @@ function Transcript({ s, side, still }: ViewProps) {
   );
 }
 
-/** Board 8: a session's view, with its last three tool calls (A-7, A-14). */
+/** "7 tool calls: Read 3, Edit 2, Bash 1", most used first; null for none. */
+function toolSummary(counts: Record<string, number> | undefined): string | null {
+  const all = Object.entries(counts ?? {}).sort((a, b) => b[1] - a[1]);
+  const total = all.reduce((sum, [, k]) => sum + k, 0);
+  return total ? `${total} tool call${total === 1 ? '' : 's'} this turn: ${all.map(([t, k]) => `${t} ${k}`).join(', ')}` : null;
+}
+
+/**
+ * Board 8: a session's view (A-7, A-14): what the agent last wrote, a count of this
+ * turn's tool calls and, while it works, the call it is on. Every text is clamped, so a
+ * long reply or command ends in "…" inside the box instead of running past it.
+ */
 function SessionView({ s, side, still }: ViewProps) {
   const n = s.selected;
   const session = n !== null ? s.sessions[n] : null;
@@ -254,18 +266,30 @@ function SessionView({ s, side, still }: ViewProps) {
     : working
       ? 'Hold redirect to queue a follow-up.'
       : 'Not working. Start its next prompt on your PC.';
+  const summary = toolSummary(session.turnTools);
+  const reply = session.reply?.replace(/\n{3,}/g, '\n\n').trim();
+  const now = working ? session.log.at(-1) : undefined;
   return (
     <Full side={side}>
       <Header s={s} n={n} still={still} />
-      <Text style={[type.sub, styles.sub]}>{`${AGENT_NAMES[session.agent]} on ${s.pcName || 'the PC'}. Recent tool calls:`}</Text>
-      <View style={[styles.box, styles.boxInner, styles.calls]}>
-        {session.log.slice(-3).map((line, i) => (
-          <Text key={i} style={[type.code, styles.call]}>
-            {line}
+      <Text style={[type.sub, styles.sub]} numberOfLines={2}>
+        {summary ?? `${AGENT_NAMES[session.agent]} on ${s.pcName || 'the PC'}. No tool calls this turn.`}
+      </Text>
+      <View style={[styles.box, styles.boxInner, styles.calls, styles.clip]}>
+        {reply ? (
+          <Text style={[type.sub, styles.reply]} numberOfLines={session.queued ? 5 : now ? 6 : 8}>
+            {reply}
           </Text>
-        ))}
+        ) : (
+          <Text style={[type.sub, styles.call]}>{working ? 'Nothing written yet this turn.' : 'No reply to show.'}</Text>
+        )}
+        {now ? (
+          <Text style={[type.code, styles.call]} numberOfLines={1}>
+            {now}
+          </Text>
+        ) : null}
         {session.queued ? (
-          <Text style={type.code} numberOfLines={2}>{`Queued: “${session.queued}”`}</Text>
+          <Text style={type.code} numberOfLines={2}>{`Queued: “${session.queued.replace(/\n/g, ' / ')}”`}</Text>
         ) : null}
       </View>
       <Foot>{foot}</Foot>
@@ -305,12 +329,12 @@ function Effort({ s, side, still }: ViewProps) {
 }
 
 /** Half-height cards: results, events and hints. */
-function CardView({ s, side }: ViewProps) {
+function CardView({ s, side, still }: ViewProps) {
   const card = s.card;
   if (!card) return null;
   return (
     <View style={[styles.half, pad(side, 56, 18)]}>
-      {card.agent ? <AgentIcon agent={card.agent} size={40} /> : <Badge tone={card.tone} glyph={card.glyph} />}
+      {card.agent ? <Pip mood={moodOfTone(card.tone)} size={40} still={still} /> : <Badge tone={card.tone} glyph={card.glyph} />}
       <View style={styles.texts}>
         <Text style={type.title} numberOfLines={2}>
           {card.title}
@@ -398,6 +422,15 @@ const styles = StyleSheet.create({
   },
   call: {
     color: 'rgba(235,235,245,0.78)',
+  },
+  clip: {
+    overflow: 'hidden',
+  },
+  reply: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    lineHeight: 20,
+    flexShrink: 1,
   },
   foot: {
     flexDirection: 'row',

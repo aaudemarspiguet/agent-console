@@ -34,7 +34,7 @@ const reconnectAfter = Number(arg('--reconnect') ?? 0);
 
 const time = () => new Date().toISOString().slice(11, 23);
 const row = (s: SessionInfo) =>
-  `[${s.key}] ${s.project} ${s.state}${s.effort ? ` (${s.effort})` : ''}${s.tools.length ? ` | ${s.tools.join(' | ')}` : ''}`;
+  `[${s.key}] ${s.title ? `"${s.title}" (${s.project})` : s.project} ${s.state}${s.effort ? ` (${s.effort})` : ''}${s.tools.length ? ` | ${s.tools.join(' | ')}` : ''}`;
 
 function link(round: number) {
   const ws = new WebSocket(`ws://127.0.0.1:${port}`);

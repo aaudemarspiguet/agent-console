@@ -37,7 +37,7 @@ const SCENES: Record<string, (s: IslandState) => void> = {
   },
   Island5: (s) => {
     s.queue = [request()];
-    s.talk = { target: reply, words: ['Use', 'the', 'staging', 'data'], heard: 4, startedAt: Date.now() };
+    s.talk = { target: reply, text: 'Use the staging data', startedAt: Date.now(), ending: false };
     s.open = true;
     s.view = 'listening';
   },

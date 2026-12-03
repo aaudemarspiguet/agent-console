@@ -20,6 +20,12 @@ export interface Session {
   effort: number;
   /** Tool calls, oldest first (A-14). */
   log: string[];
+  /** What the agent last wrote in this turn (A-14). */
+  reply?: string | null;
+  /** This turn's tool calls by tool name (A-14). */
+  turnTools?: Record<string, number>;
+  /** Hint phrases for the speech recogniser, from the PC (V-7; live sessions only). */
+  hints?: string[];
   /** A follow-up waiting for the end of the turn (V-4). */
   queued?: string;
 }
@@ -58,8 +64,19 @@ export function demoSessions(): Record<number, Session | null> {
       state: 'running',
       effort: 2,
       log: ['Read: src/routes/users.ts', 'Edit: src/routes/users.ts', 'Bash: npm test', 'Write: migrations/004_users.sql'],
+      reply: 'The users route now validates email before insert. Tests pass locally; next I am writing the migration that adds the unique index on users.email.',
+      turnTools: { Read: 3, Edit: 2, Bash: 1, Write: 1 },
     },
-    2: { project: 'web-app', agent: 'codex', state: 'finished', effort: 2, log: ['Edit: src/pages/Settings.tsx', 'Bash: gh pr create --draft'] },
+    2: {
+      project: 'web-app',
+      agent: 'codex',
+      state: 'finished',
+      effort: 2,
+      log: ['Edit: src/pages/Settings.tsx', 'Bash: gh pr create --draft'],
+      reply:
+        'Settings now saves on blur instead of on every keystroke, and the draft PR is up.\n\nWhat changed:\n- Settings.tsx debounces the save by 400 ms\n- The toast only shows after the server confirms\n- Two snapshot tests were updated\n\nNot done: the mobile layout of the page still wraps the toggle labels; I left that for a separate change because it touches the shared form styles, and the design for it is not settled.',
+      turnTools: { Edit: 4, Read: 6, Bash: 3 },
+    },
     3: { project: 'docs-site', agent: 'cursor', state: 'idle', effort: 1, log: ['Read: docs/deploy.md'] },
     4: { project: 'infra', agent: 'gemini', state: 'thinking', effort: 2, log: ['Read: terraform/prod/main.tf'] },
     5: { project: 'mobile-app', agent: 'claudeCode', state: 'error', effort: 2, log: ['Bash: pnpm test', 'Edit: src/App.tsx'] },

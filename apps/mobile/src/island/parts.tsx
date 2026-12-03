@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Image, Platform, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, Text, type TextStyle, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import type { AgentId, Session } from './demo';
+import type { Session } from './demo';
 import type { BadgeGlyph, Tone } from './store';
 
 /** Glyph paths, from the mockup generator (`gen-island.ps1`) and the prototype. */
@@ -83,18 +83,6 @@ export function Caret({ still }: { still: boolean }) {
     return () => loop.stop();
   }, [on, still]);
   return <Animated.View style={[styles.caret, { opacity: on }]} />;
-}
-
-const AGENT_IMAGES: Record<AgentId, number> = {
-  claudeCode: require('../../assets/agents/claude-code.png'),
-  codex: require('../../assets/agents/codex.png'),
-  cursor: require('../../assets/agents/cursor.png'),
-  gemini: require('../../assets/agents/gemini.png'),
-};
-
-/** The agent's own icon (A-11). The user chose the real logos on 2026-11-14; trademark use is theirs to settle before release. */
-export function AgentIcon({ agent, size }: { agent: AgentId; size: number }) {
-  return <Image source={AGENT_IMAGES[agent]} style={{ width: size, height: size, borderRadius: 7 }} resizeMode="contain" />;
 }
 
 export const GREY = 'rgba(235,235,245,0.6)';

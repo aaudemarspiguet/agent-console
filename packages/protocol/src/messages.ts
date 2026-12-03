@@ -1,5 +1,5 @@
 /** Raised whenever a message changes shape. The two sides refuse to talk if it differs. */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 /** Every key the deck can carry. A key does one action and its id never changes (K-2). */
 export type KeyId =
@@ -59,12 +59,30 @@ export interface SessionInfo {
   key: number;
   /** The project folder's name (A-2). */
   project: string;
+  /**
+   * The thread's title from its transcript (A-2): the name it was given (`custom-title`)
+   * or else Claude Code's own (`ai-title`). Null until the transcript has one; the row
+   * then shows the project.
+   */
+  title: string | null;
+  /**
+   * What Claude last wrote in this turn, from the transcript (A-14), at most 1200
+   * characters; null from a new prompt until Claude writes something.
+   */
+  reply: string | null;
+  /** This turn's tool calls by tool name (A-14), for "7 tool calls: Bash 4, Edit 2". */
+  turnTools: Record<string, number>;
   cwd: string;
   state: SessionState;
   /** The effort level the hooks last reported (E-2), for example "high"; null until one says. */
   effort: string | null;
   /** The last three tool calls, oldest first, as "Tool: target" (A-14). */
   tools: string[];
+  /**
+   * Hint phrases for the phone's speech recogniser (V-7): the project's name, the names in
+   * its folder's top level and the files it has touched, at most 100.
+   */
+  hints: string[];
   /** Milliseconds since 1970 on the PC: the last hook from this session. */
   lastSeen: number;
 }

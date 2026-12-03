@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { AgentMessage, KeyId, Pairing, PermissionRequest, PhoneMessage, SavedReplies, SessionInfo } from '@deck/protocol';
 import type { PlateLights, SessionLight } from '../lights';
 import type { LinkState } from '../link/client';
+import { listen, type Listening, type SpeechProblem } from '../speech';
 import { SOURCE } from './source';
 import {
   AGENT_NAMES,
@@ -51,7 +52,8 @@ export interface IslandState {
   view: View | null;
   card: Card | null;
   selected: number | null;
-  talk: { target: ReplyTarget; words: string[]; heard: number; startedAt: number } | null;
+  /** A reply being spoken (V-1): the words so far; `ending` once the key is let go and the final result is awaited. */
+  talk: { target: ReplyTarget; text: string; startedAt: number; ending: boolean } | null;
   transcript: { target: ReplyTarget; text: string; saved: boolean } | null;
   /** The answer keys work: a short moment has passed since the request showed (A-5). */
   armed: boolean;
@@ -132,6 +134,9 @@ class IslandStore {
   private autoTimer?: ReturnType<typeof setTimeout>;
   private armTimer?: ReturnType<typeof setTimeout>;
   private talkTimer?: ReturnType<typeof setInterval>;
+  /** The recogniser while Redirect is held (live only). */
+  private listening: Listening | null = null;
+  private endTimer?: ReturnType<typeof setTimeout>;
   private effortTimer?: ReturnType<typeof setTimeout>;
   private nextRequest = 0;
   private requestIds = 0;
@@ -367,10 +372,7 @@ class IslandStore {
     const req = s.queue.shift()!;
     // A reply being spoken or waiting to be sent for this request has nothing to
     // go with any more (it could be answered from the real island meanwhile).
-    if (s.talk?.target.kind === 'reply' && s.talk.target.requestId === req.id) {
-      clearInterval(this.talkTimer);
-      s.talk = null;
-    }
+    if (s.talk?.target.kind === 'reply' && s.talk.target.requestId === req.id) this.dropTalk();
     if (s.transcript?.target.kind === 'reply' && s.transcript.target.requestId === req.id) s.transcript = null;
     const session = s.sessions[req.session];
     const first = req.body.split('\n')[0];
@@ -416,21 +418,35 @@ class IslandStore {
     if (s.talk) return;
     const target = this.replyTarget();
     if (!('kind' in target)) return this.flash(target, target.title === 'Pick a session first' ? 2500 : 3000);
+    s.transcript = null;
+    const talk: NonNullable<IslandState['talk']> = { target, text: '', startedAt: Date.now(), ending: false };
     if (LIVE) {
-      // Speech recognition is T16; until then a held Redirect only says so.
-      return this.flash({ tone: 'neutral', glyph: 'mic', title: 'Voice comes next', sub: 'Use a saved reply for now.' }, 2200);
+      const session = s.sessions[target.session];
+      const handle = listen(session?.hints ?? (session ? [session.project] : []), {
+        onText: (text) => {
+          if (this.s.talk !== talk) return;
+          talk.text = text;
+          this.emit();
+        },
+        onEnd: (text, problem) => {
+          if (this.s.talk !== talk) return;
+          this.finishTalk(text, problem);
+        },
+      });
+      if (typeof handle === 'string') return this.speechProblem(handle);
+      this.listening = handle;
+      s.talk = talk;
+      return this.show('listening');
     }
     const req = target.kind === 'reply' ? s.queue.find((r) => r.id === target.requestId) : undefined;
-    const phrase = req?.reply ?? FOLLOW_UP;
-    s.transcript = null;
-    s.talk = { target, words: phrase.split(' '), heard: 0, startedAt: Date.now() };
+    const words = (req?.reply ?? FOLLOW_UP).split(' ');
+    let heard = 0;
+    s.talk = talk;
     clearInterval(this.talkTimer);
-    // The demo "hears" a word every 190 ms, as the prototype does. Real speech
-    // recognition (V-1) is not wired here.
+    // The demo "hears" a word every 190 ms, as the prototype does.
     this.talkTimer = setInterval(() => {
-      const talk = this.s.talk;
-      if (talk && talk.heard < talk.words.length) {
-        talk.heard += 1;
+      if (this.s.talk === talk && heard < words.length) {
+        talk.text = words.slice(0, ++heard).join(' ');
         this.emit();
       }
     }, 190);
@@ -440,15 +456,59 @@ class IslandStore {
   redirectUp = () => {
     const s = this.s;
     const talk = s.talk;
-    if (!talk) return;
-    clearInterval(this.talkTimer);
-    s.talk = null;
+    if (!talk || talk.ending) return;
     if (Date.now() - talk.startedAt < 450) {
+      this.dropTalk();
       return this.flash({ tone: 'neutral', glyph: 'mic', title: 'Hold to talk', sub: 'Keep holding redirect while you speak.' }, 1900);
     }
-    s.transcript = { target: talk.target, text: talk.words.join(' '), saved: false };
-    this.show('transcript');
+    if (!LIVE) {
+      clearInterval(this.talkTimer);
+      return this.finishTalk(talk.text, null);
+    }
+    // The recogniser gives its final result a moment after it is stopped.
+    talk.ending = true;
+    this.listening?.stop();
+    clearTimeout(this.endTimer);
+    this.endTimer = setTimeout(() => {
+      if (this.s.talk === talk) this.finishTalk(talk.text, null);
+    }, 3000);
+    this.emit();
   };
+
+  /** Listening is over: show the transcript (V-2), or why there is none. */
+  private finishTalk(text: string, problem: SpeechProblem | null) {
+    const talk = this.s.talk;
+    if (!talk) return;
+    this.dropTalk();
+    text = text.trim();
+    if (!text) return this.speechProblem(problem ?? 'noSpeech');
+    this.s.transcript = { target: talk.target, text, saved: false };
+    this.show('transcript');
+  }
+
+  /** Stops listening and forgets the words (V-6), with no result. */
+  private dropTalk() {
+    clearInterval(this.talkTimer);
+    clearTimeout(this.endTimer);
+    const handle = this.listening;
+    this.listening = null;
+    this.s.talk = null;
+    handle?.abort();
+  }
+
+  private speechProblem(problem: SpeechProblem) {
+    const cards: Record<SpeechProblem, [string, string]> = {
+      unavailable: ['Voice works on the phone', 'Use a saved reply here.'],
+      asking: ['Allow the microphone', 'Then hold redirect again to talk.'],
+      notAllowed: ['Deck cannot listen', 'Turn on Microphone and Speech Recognition for Deck in Settings.'],
+      noOnDevice: ['No on-device speech', 'This iPhone cannot turn English speech into text on the device.'],
+      noSpeech: ["Didn't catch that", 'Hold redirect, speak, then let go.'],
+      interrupted: ['Listening stopped', 'Something else took the microphone.'],
+      failed: ['Listening failed', 'Try again, or use a saved reply.'],
+    };
+    const [title, sub] = cards[problem];
+    this.flash({ tone: problem === 'notAllowed' || problem === 'noOnDevice' ? 'amber' : 'neutral', glyph: 'mic', title, sub }, problem === 'asking' ? 3000 : 2500);
+  }
 
   /** A saved reply is shown like a transcript and delivered like one (R-2, R-3). */
   private savedReply(id: 'reply1' | 'reply2') {
@@ -494,7 +554,8 @@ class IslandStore {
       }
       s.card = { tone: 'blue', glyph: 'up', title: 'Reply sent', sub: `Denied, and ${name} has your reply` };
     } else if (isWorking(session)) {
-      session!.queued = tr.text;
+      // A second follow-up in the same turn adds to the first, as the PC does.
+      session!.queued = session!.queued ? `${session!.queued}\n${tr.text}` : tr.text;
       s.card = { tone: 'green', glyph: 'check', title: 'Follow-up queued', sub: `${name} gets it when its turn ends` };
     } else {
       s.card = { tone: 'neutral', glyph: 'mic', title: 'Not sent', sub: `${name} stopped working. Type the prompt on your PC.` };
@@ -701,12 +762,16 @@ class IslandStore {
     const levels = info.effort ? EFFORT_LEVELS.indexOf(info.effort) : -1;
     s.sessions[info.key] = {
       id: info.id,
-      project: info.project,
+      // The row's label (A-2): the thread's title, or the project until it has one.
+      project: info.title || info.project,
       agent: info.agent,
       // Needs approval comes from the queue; keep the turn's own state under it.
       state: info.state === 'needsApproval' ? (isWorking(before) ? before!.state : 'thinking') : info.state,
       effort: levels >= 0 ? levels : (before?.effort ?? 2),
       log: [...info.tools],
+      reply: info.reply,
+      turnTools: info.turnTools,
+      hints: info.hints,
       queued: before?.queued,
     };
     return { n: info.key, before };
@@ -727,10 +792,7 @@ class IslandStore {
   /** Drops a spoken or saved reply whose request has gone. */
   private dropRepliesFor(requestIds: number[]) {
     const s = this.s;
-    if (s.talk?.target.kind === 'reply' && requestIds.includes(s.talk.target.requestId)) {
-      clearInterval(this.talkTimer);
-      s.talk = null;
-    }
+    if (s.talk?.target.kind === 'reply' && requestIds.includes(s.talk.target.requestId)) this.dropTalk();
     if (s.transcript?.target.kind === 'reply' && requestIds.includes(s.transcript.target.requestId)) s.transcript = null;
   }
 
@@ -785,10 +847,7 @@ class IslandStore {
         const gone = s.queue.filter((r) => r.session === n).map((r) => r.id);
         s.queue = s.queue.filter((r) => r.session !== n);
         this.dropRepliesFor(gone);
-        if (s.talk?.target.session === n) {
-          clearInterval(this.talkTimer);
-          s.talk = null;
-        }
+        if (s.talk?.target.session === n) this.dropTalk();
         if (s.transcript?.target.session === n) s.transcript = null;
         if (s.effort?.session === n) s.effort = null;
         if (s.selected === n) {

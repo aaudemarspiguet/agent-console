@@ -48,7 +48,10 @@ const HOLD_SECONDS = Number(process.env.DECK_HOLD_SECONDS ?? 590);
 const random = (n: number) => new Uint8Array(nodeRandomBytes(n));
 
 function log(text: string) {
-  console.log(`${new Date().toISOString().slice(11, 23)}  ${text}`);
+  const line = `${new Date().toISOString().slice(11, 23)}  ${text.replace(/\s+/g, ' ')}`;
+  // One line each in a terminal, so the log never wraps and pushes the pairing code away.
+  const width = process.stdout.isTTY ? process.stdout.columns : 0;
+  console.log(width && line.length > width ? `${line.slice(0, width - 1)}…` : line);
 }
 
 // ---------- Pairing ----------
@@ -201,7 +204,11 @@ function onPhoneMessage(message: PhoneMessage) {
       break;
     }
     case 'followup':
-      followups.set(message.sessionId, message.text);
+      {
+        // A second redirect in the same turn adds to the first instead of replacing it.
+        const before = followups.get(message.sessionId);
+        followups.set(message.sessionId, before ? `${before}\n${message.text}` : message.text);
+      }
       log(`Follow-up queued for session ${message.sessionId.slice(0, 8)}: "${message.text}"`);
       break;
     case 'cancelFollowup':
@@ -311,7 +318,9 @@ const sessions = new Sessions(
       const shown = `${session.key} ${session.project} ${line}`;
       if (logged.get(session.id) === shown) return;
       logged.set(session.id, shown);
-      log(`  [${session.key}] ${session.project}: ${line}`);
+      // The log shows turns (the prompt, then what Claude did and said) from Sessions,
+      // not every state change; DECK_LOG_STATES=1 brings these lines back.
+      if (process.env.DECK_LOG_STATES) log(`  [${session.key}] ${session.title ?? session.project}: ${line}`);
       send({ t: 'session', session });
     },
     gone(id: string) {
@@ -457,7 +466,6 @@ async function onStop(req: IncomingMessage, res: ServerResponse) {
   clearSession(sessionId, 'Stop');
   sessions.onHook(input, req.socket.remotePort);
   const text = followups.get(sessionId);
-  log(`Stop from session ${sessionId.slice(0, 8)}${input.stop_hook_active ? ' (already continuing)' : ''}.`);
   if (text && !input.stop_hook_active) {
     followups.delete(sessionId);
     log(`  handing over the follow-up: "${text}"`);
