@@ -77,4 +77,26 @@ with sync_playwright() as pw:
             p.wait_for_timeout(200)
         p.screenshot(path=f'{out}/{name}.png')
         p.close()
+
+    # Pair before any PC is paired: number keys, a saved reply and Redirect only jiggle, and Pair stays.
+    p = browser.new_page(viewport={'width': W, 'height': H}, device_scale_factor=2)
+    p.goto(f'{BASE}?scene=Pair')
+    p.wait_for_timeout(2500)
+    for key in ('Session 1', 'Session 4', 'Saved reply: run tests', 'cancel'):
+        p.get_by_role('button', name=key, exact=True).click()
+        p.wait_for_timeout(400)
+    p.wait_for_timeout(3500)  # longer than any card would have stayed
+    p.screenshot(path=f'{out}/pair-after-keys.png')
+    p.close()
+    # Paired: a tap on the list's link mark opens Pair, and a tap on the screen goes back to the list.
+    p = browser.new_page(viewport={'width': W, 'height': H}, device_scale_factor=2)
+    p.goto(f'{BASE}?scene=Empty')
+    p.wait_for_timeout(2500)
+    p.get_by_role('button', name='Pair a PC').click()
+    p.wait_for_timeout(2500)
+    p.screenshot(path=f'{out}/pair-opened.png')
+    p.get_by_text('Pair with your PC').click()
+    p.wait_for_timeout(2500)
+    p.screenshot(path=f'{out}/pair-closed.png')
+    p.close()
     browser.close()
