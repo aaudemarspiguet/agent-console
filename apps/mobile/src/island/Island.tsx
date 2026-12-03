@@ -224,8 +224,8 @@ const styles = StyleSheet.create({
     zIndex: 4,
     backgroundColor: '#000000',
     overflow: 'hidden',
-    // Apple's continuous corner, as the display's own (iOS only; the web draws a circular arc).
-    borderCurve: 'continuous',
+    // A circular corner, as the render draws the opening round it (48 + 3 = 51), so the two stay concentric;
+    // Apple's continuous corner poked past the opening's rim (issue 9).
     boxShadow: '0 0 0 1px rgba(255,255,255,0.07), 0 18px 44px rgba(0,0,0,0.6)',
   },
   content: {

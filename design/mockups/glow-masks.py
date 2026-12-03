@@ -12,7 +12,7 @@ T=json.load(open(f'{ROOT}/design/system/tokens.json'))
 G=T['layout']['grid']; C=T['layout']['keyCap']; S=2
 WELL=T['layout']['keyWell']['radius']
 CAP_R=max(WELL/2, WELL-min(C['insetTop'],C['insetSide']))
-out=os.path.join(ROOT,'apps/mobile/assets/plate')
+out=os.path.join(ROOT,'design/mockups/project/plate')  # read by key-slices.py, which cuts the app's art
 def keys(wide):
     left=G['leftWide'] if wide else G['leftNarrow']
     colW=(G['right']-left-G['gap']*(G['cols']-1))/G['cols']; rowH=(G['bottom']-G['top']-G['gap']*(G['rows']-1))/G['rows']
