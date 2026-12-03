@@ -7,6 +7,7 @@ import { EFFORT_LEVELS, type Session } from './demo';
 import { Caret, Icon, PulseDot } from './parts';
 import { characterFor } from './characters';
 import { Pip, moodOf } from './pip';
+import { SOURCE } from './source';
 import { island, KEYS_PER_PAGE, type IslandState, type View as IslandView } from './store';
 import {
   BADGE,
@@ -139,11 +140,18 @@ const MARK_STROKE = (((T.type.stem as unknown as Record<string, number>)[String(
 function LinkMark({ s }: { s: IslandState }) {
   const linked = s.link === 'linked';
   return (
-    <View style={[styles.mark, !linked && styles.markOff]} accessibilityRole="image" accessibilityLabel={island.pcLabel()}>
+    // With the demo on (source.ts), a long press makes the next demo event (T13; it was on the Link light, gone in A-8).
+    <Pressable
+      style={[styles.mark, !linked && styles.markOff]}
+      onLongPress={SOURCE === 'demo' ? island.demoNext : undefined}
+      delayLongPress={500}
+      accessibilityRole="image"
+      accessibilityLabel={island.pcLabel()}
+    >
       <Svg width={MARK.glyph} height={MARK.glyph} viewBox="0 0 24 24" fill="none">
         <Path d={MONITOR} stroke={COLOR.mark} strokeWidth={MARK_STROKE} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
-    </View>
+    </Pressable>
   );
 }
 

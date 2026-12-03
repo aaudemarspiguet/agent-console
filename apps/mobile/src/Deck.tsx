@@ -1,168 +1,140 @@
-import { useState } from 'react';
-import { Animated, type LayoutChangeEvent, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Animated, Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { KeyId } from '@deck/protocol';
-import { EffortWheel, WHEEL_COLUMN_WIDTH } from './EffortWheel';
-import { Key } from './Key';
-import { COLUMNS, DEFAULT_KEYS, ROWS } from './layout';
-import { StatusStrip } from './PlateParts';
 import { useCameraSide } from './useCameraSide';
 import { EFFORT_LEVELS } from './island/demo';
-import { CUTOUT_WIDTH, Island, KEYS_START_NARROW, KEYS_START_WIDE, useReduceMotion, useScreenMotion } from './island/Island';
+import { Island, useReduceMotion, useScreenMotion } from './island/Island';
+import { isNarrow } from './island/views';
 import { island, useIsland } from './island/store';
+import { characterFor } from './island/characters';
 import { SCENE_VIEW } from './island/scenes';
-import { SOURCE } from './island/source';
-
-const GAP = 9;
-/** Room kept at the wheel's end of the plate, and the least kept at the camera's end. */
-const END_MARGIN = 62;
-/** Distance of the effort wheel's centre from the screen edge (as in the mockups: 11 + 40 / 2). */
-const WHEEL_CENTRE_INSET = 31;
-/** Where the screen sits on a phone with no camera cutout. */
-const SCREEN_FALLBACK_INSET = 8;
+import { T } from './island/tokens';
+import type { SessionLight } from './lights';
+import { mirrored, PLATE, plateKeys, stripBox } from './deck/geometry';
+import { PlateKey, type PlateArt } from './deck/PlateKey';
+import { EffortStrip } from './deck/EffortStrip';
+import type { Rhythm } from './deck/rhythm';
 
 /**
- * Distance of the screen from the camera edge: the cutout's own distance, so
- * the screen's black margin covers it. iOS does not report where the cutout
- * is, but it sits near the middle of the safe-area inset on that edge (about 1
- * point further in; measured in T1 and confirmed on the phone in T4).
+ * The deck in the 3D render's look (handoff T19, brief versions 35 to 37): the plate is the satin slab rendered
+ * once from design/render/deck3d.html (assets/plate), with the island in its opening, the keys cut from the
+ * render so they travel when pressed, etched Allo legends, each number key lit from under its cap in its bot's
+ * colour with its state's rhythm, and the effort strip. The Link and Request lights are gone (A-8).
+ *
+ * Everything is laid out in plate points (874 x 402, the iPhone 17 in landscape) and scaled to the window, so
+ * the keys sit exactly on the render's wells. The render has the camera on the left; with the camera on the
+ * right the plate is mirrored and the island moves to that side.
  */
-function screenInset(cameraEdgeInset: number): number {
-  if (cameraEdgeInset < CUTOUT_WIDTH) return SCREEN_FALLBACK_INSET;
-  return cameraEdgeInset / 2 + 1 - CUTOUT_WIDTH / 2;
+const ART: Record<'narrow' | 'wide', PlateArt> = {
+  narrow: {
+    plate: require('../assets/plate/narrow.png'),
+    glowCap: require('../assets/plate/narrow-glow-cap.png'),
+    glowSpill: require('../assets/plate/narrow-glow-spill.png'),
+  },
+  wide: {
+    plate: require('../assets/plate/wide.png'),
+    glowCap: require('../assets/plate/wide-glow-cap.png'),
+    glowSpill: require('../assets/plate/wide-glow-spill.png'),
+  },
+};
+const KEYS = { narrow: plateKeys(false), wide: plateKeys(true) };
+const STRIP = stripBox();
+
+/** A session's light (A-3) as a rhythm from the design system (tokens motion.keyLight). */
+const RHYTHM: Record<SessionLight, Rhythm> = { thinking: 'think', running: 'run', approval: 'wait', finished: 'done', error: 'err' };
+
+function press(id: KeyId) {
+  island.pressKey(id);
 }
 
-/**
- * The plate: status strip, key grid, island and effort wheel. The island runs
- * on the PC link (T15); with the demo switched on (`island/source.ts`), a long
- * press on the Link light makes the next demo event.
- */
 export function Deck() {
-  // On the web, `?scene=` swaps in the phone's insets and camera side (scenes.ts).
-  const safeInsets = useSafeAreaInsets();
+  const window = useWindowDimensions();
   const phoneSide = useCameraSide();
-  const insets = SCENE_VIEW?.insets ?? safeInsets;
-  const cameraSide = SCENE_VIEW?.side ?? phoneSide;
-  const wheelSide = cameraSide === 'left' ? 'right' : 'left';
+  const side = SCENE_VIEW?.side ?? phoneSide;
+  const flip = side === 'right';
   const s = useIsland();
   const reduceMotion = useReduceMotion();
   const still = reduceMotion || !!SCENE_VIEW;
   const motion = useScreenMotion(s, still);
   const lights = island.lights();
-  // The plate fills the window. (A Pressable's onLayout never fired on the web.)
-  const plate = useWindowDimensions();
-  const plateWidth = plate.width;
-  const [gridHeight, setGridHeight] = useState(0);
+  const scale = Math.min(window.width / PLATE.w, window.height / PLATE.h);
+  const narrowNow = isNarrow(s.view);
 
-  // The key area starts beside the screen: 268 points from the camera edge
-  // while the screen rests narrow, 348 while it is wide. It slides between the
-  // two with the screen (K-7). Each key's left edge and width are straight lines
-  // in the grid's width, so they follow the animated shift without a re-render
-  // on every frame.
-  const cameraPad = Math.max(KEYS_START_NARROW, insets[cameraSide]);
-  const wheelPad = Math.max(insets[wheelSide], END_MARGIN);
-  const shiftWide = KEYS_START_WIDE - cameraPad;
-  const shift = motion.wide.interpolate({ inputRange: [0, 1], outputRange: [0, shiftWide] });
-  const narrowGridWidth = plateWidth - cameraPad - wheelPad;
-  const cellHeight = (gridHeight - GAP * (ROWS - 1)) / ROWS;
-  const along = (narrow: number, perShift: number) =>
-    motion.wide.interpolate({ inputRange: [0, 1], outputRange: [narrow, narrow + perShift * shiftWide] });
-
-  const onGridLayout = (event: LayoutChangeEvent) => setGridHeight(event.nativeEvent.layout.height);
-
-  const press = (id: KeyId) => {
-    island.pressKey(id);
+  // The keys beside the narrow screen and beside the wide one, crossfading as the screen widens (K-7).
+  const keySet = (which: 'narrow' | 'wide') => {
+    const active = (which === 'narrow') === narrowNow;
+    const opacity = which === 'wide' ? motion.wide : motion.wide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
+    return (
+      <Animated.View key={which} style={[StyleSheet.absoluteFill, { opacity }]} pointerEvents={active ? 'box-none' : 'none'}>
+        {KEYS[which].map((k) => {
+          const session = k.num ? s.sessions[k.num] : null;
+          const light = lights.sessions[k.id];
+          const rhythm: Rhythm | null = session ? (light ? RHYTHM[light] : 'idle') : null;
+          return (
+            <PlateKey
+              key={k.id}
+              k={k}
+              art={ART[which]}
+              flip={flip}
+              colour={session ? characterFor(s.sessions, k.num!)?.K.color : undefined}
+              rhythm={rhythm}
+              still={still}
+              unlit={lights.unlit.includes(k.id)}
+              onPress={press}
+              onDown={k.id === 'redirect' ? island.redirectDown : undefined}
+              onUp={k.id === 'redirect' ? island.redirectUp : undefined}
+            />
+          );
+        })}
+      </Animated.View>
+    );
   };
 
   return (
-    <Pressable
-      // A tap on the plate outside the keys leaves a session view (K-5).
-      onPress={island.tapOutside}
-      accessible={false}
-      style={[
-        styles.plate,
-        {
-          [`padding${cameraSide === 'left' ? 'Left' : 'Right'}`]: cameraPad,
-          [`padding${wheelSide === 'left' ? 'Left' : 'Right'}`]: wheelPad,
-          paddingTop: Math.max(insets.top, 16),
-          paddingBottom: Math.max(insets.bottom, 21),
-        },
-      ]}
-    >
-      <View style={styles.grain} pointerEvents="none" />
-      <Island s={s} side={cameraSide} inset={screenInset(insets[cameraSide])} plateHeight={plate.height} motion={motion} still={still} />
-      <View style={[styles.edge, { [wheelSide]: WHEEL_CENTRE_INSET - WHEEL_COLUMN_WIDTH / 2 }]}>
-        <EffortWheel
+    <View style={styles.page}>
+      <Pressable
+        // A tap on the plate outside the keys leaves a session view (K-5).
+        onPress={island.tapOutside}
+        accessible={false}
+        style={[styles.plate, { left: (window.width - PLATE.w) / 2, top: (window.height - PLATE.h) / 2, transform: [{ scale }] }]}
+      >
+        <View style={[StyleSheet.absoluteFill, flip && styles.flip]} pointerEvents="none">
+          <Image source={ART.narrow.plate} style={styles.art} fadeDuration={0} />
+          <Animated.Image source={ART.wide.plate} style={[styles.art, { opacity: motion.wide }]} fadeDuration={0} />
+        </View>
+        {keySet('narrow')}
+        {keySet('wide')}
+        <EffortStrip
+          box={mirrored(STRIP, flip)}
           active={island.wheelActive()}
           level={island.wheelLevel()}
           levels={EFFORT_LEVELS.length}
           onTurn={island.wheelTurn}
           onStop={island.wheelStop}
         />
-      </View>
-
-      <Animated.View style={[styles.column, { [`margin${cameraSide === 'left' ? 'Left' : 'Right'}`]: shift }]}>
-        <StatusStrip linked={lights.linked} requestWaiting={lights.requestWaiting} onLinkLongPress={SOURCE === 'demo' ? island.demoNext : undefined} />
-        <View style={styles.grid} onLayout={onGridLayout}>
-          {plateWidth > 0 && gridHeight > 0 &&
-            DEFAULT_KEYS.map((key) => {
-              const wide = key.wide ?? 1;
-              const high = key.high ?? 1;
-              return (
-                <Key
-                  key={key.id}
-                  def={key}
-                  left={along((key.column * (narrowGridWidth + GAP)) / COLUMNS, -key.column / COLUMNS)}
-                  top={key.row * (cellHeight + GAP)}
-                  width={along((wide * (narrowGridWidth - GAP * (COLUMNS - 1))) / COLUMNS + GAP * (wide - 1), -wide / COLUMNS)}
-                  height={cellHeight * high + GAP * (high - 1)}
-                  light={lights.sessions[key.id]}
-                  unlit={lights.unlit.includes(key.id)}
-                  onPress={press}
-                  onDown={key.id === 'redirect' ? island.redirectDown : undefined}
-                  onUp={key.id === 'redirect' ? island.redirectUp : undefined}
-                />
-              );
-            })}
-        </View>
-      </Animated.View>
-    </Pressable>
+        <Island s={s} side={side} inset={T.layout.island.x} plateHeight={PLATE.h} motion={motion} still={still} />
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+    backgroundColor: T.color.plate.slab,
+  },
   plate: {
-    flex: 1,
-    backgroundColor: '#232326',
-    backgroundImage: 'linear-gradient(180deg, #2C2C30, #19191B)',
+    position: 'absolute',
+    width: PLATE.w,
+    height: PLATE.h,
   },
-  column: {
-    flex: 1,
-    gap: GAP,
-  },
-  /** Holds the wheel against one screen edge, centred top to bottom. */
-  edge: {
+  art: {
     position: 'absolute',
     top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-  },
-  grid: {
-    flex: 1,
-  },
-  /**
-   * The plate's fine horizontal grain: a 1-point light line every 3 points, as
-   * the mockup's repeating gradient. React Native documents only linear and
-   * radial gradients, so one hard-edged line is drawn and tiled.
-   */
-  grain: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
     left: 0,
-    backgroundImage: 'linear-gradient(0deg, rgba(255,255,255,0.028) 1px, rgba(255,255,255,0) 1px)',
-    backgroundSize: '100% 3px',
-    backgroundRepeat: 'repeat',
+    width: PLATE.w,
+    height: PLATE.h,
+  },
+  flip: {
+    transform: [{ scaleX: -1 }],
   },
 });
