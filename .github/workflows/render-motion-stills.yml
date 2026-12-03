@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write  # only to push the stills to the motion-stills-out branch; pushes made with this token start no workflows
 
 jobs:
   render:
@@ -45,3 +45,12 @@ jobs:
         with:
           name: motion-stills
           path: stills/
+      - name: Hand the stills over on a branch of their own
+        run: |
+          mkdir out && cp stills/narrow.png stills/wide.png stills/motion.mp4 stills/motion-quarter-speed.mp4 out/
+          cp stills/seq-0*.png out/
+          cd out
+          git init -q -b motion-stills-out
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "Motion stills for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/motion-stills-out
