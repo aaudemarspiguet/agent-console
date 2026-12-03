@@ -39,9 +39,8 @@
   const blockFor = (seed) => {
       const r = rng(seed * 7 + 3), ph = [r() * 6.3, r() * 6.3, r() * 6.3, r() * 6.3];
       const n = 2.05 + r() * 0.45, taper = (r() - 0.5) * 0.16, cy = Y0 + H / 2;
-      return (e) => {
-          const base = Y0 + H + e - 0.9;
-          let d = '';
+      const pts = (e) => {
+          const base = Y0 + H + e - 0.9, out = [];
           for (let i = 0; i < 72; i++) {
               const a = (i / 72) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
               const wob = 1 + 0.045 * Math.sin(2 * a + ph[0]) + 0.03 * Math.sin(3 * a + ph[1]) + 0.016 * Math.sin(5 * a + ph[2]) + 0.007 * Math.sin(8 * a + ph[3]);
@@ -49,10 +48,21 @@
               let yy = cy + sy * (H / 2 + e) * wob;
               if (yy > base)
                   yy = base + (yy - base) * 0.3;
-              d += (i ? 'L' : 'M') + f(CX + sx * (W / 2 + e) * wob * (1 + taper * sy)) + ' ' + f(yy);
+              out.push([CX + sx * (W / 2 + e) * wob * (1 + taper * sy), yy]);
           }
-          return d + 'Z';
+          return out;
       };
+      const B = ((e) => pts(e).map(([px, py], i) => (i ? 'L' : 'M') + f(px) + ' ' + f(py)).join('') + 'Z');
+      B.edges = (yy, e) => {
+          const p = pts(e), xs = [];
+          p.forEach(([x1, y1], i) => {
+              const [x2, y2] = p[(i + 1) % p.length];
+              if ((y1 - yy) * (y2 - yy) <= 0 && y1 !== y2)
+                  xs.push(x1 + ((yy - y1) / (y2 - y1)) * (x2 - x1));
+          });
+          return [Math.min(...xs), Math.max(...xs)];
+      };
+      return B;
   };
   // The eyes: the clay bots' geometry, one fixed set for every bot.
   const ER = 3.15, EG = 3.5, EY = Y0 + H * 0.45, EXS = [CX - EG, CX + EG];
@@ -80,13 +90,14 @@
           behind: `<path d="M${f(cx - w * 0.07)} ${f(y + w * 0.04)}Q${f(cx - w * 0.09)} ${f(y - w * 0.14)} ${f(cx + w * 0.06)} ${f(y - w * 0.21)}Q${f(cx + w * 0.01)} ${f(y - w * 0.08)} ${f(cx + w * 0.09)} ${f(y + w * 0.04)}Z" fill="${hair}"/>`,
       }),
       bun: (c, hair) => ({ behind: `<circle cx="${f(cx)}" cy="${f(y - w * 0.1)}" r="${f(w * 0.14)}" fill="${hair}"/>` }),
-      // a beanie pulled down over the top of the head, with a rolled band that follows the head's sides, and a pompom
+      // a beanie pulled down over the top of the head, its crown rising above it, with a rolled band that follows the
+      // head's sides, and a pompom
       beanie: (c, hair, id, defs, B) => {
-          const yb = Y0 + H * 0.27;
+          const yb = Y0 + H * 0.27, [l, rt] = B.edges(yb, 0.3);
           return {
-              over: `<circle cx="${f(cx)}" cy="${f(Y0 - 1.15)}" r="1.45" fill="${WHITE}"/>` +
-                  cover(id, defs, B, 'bn', `M0 0H24V${f(yb)}H0Z`, '#5b63a8') +
-                  cover(id, defs, B, 'bb', `M0 ${f(yb - 1.15)}H24V${f(yb + 1.15)}H0Z`, '#454c8c', 0.85),
+              over: `<circle cx="${f(cx)}" cy="${f(Y0 - 2.1)}" r="1.45" fill="${WHITE}"/>` +
+                  `<path d="M${f(l)} ${f(yb)}C${f(l)} ${f(Y0 - 2.4)} ${f(rt)} ${f(Y0 - 2.4)} ${f(rt)} ${f(yb)}Z" fill="#5b63a8"/>` +
+                  `<rect x="${f(l - 0.25)}" y="${f(yb - 1.05)}" width="${f(rt - l + 0.5)}" height="2.1" rx="1.05" fill="#454c8c"/>`,
           };
       },
       // a bowl cut: hair over the top of the head, cut straight across the forehead, and down the sides past the temples
