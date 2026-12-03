@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck brand directions</title>
+<style>
+  /* Allo by Josh Puckett, SIL Open Font License (allo.joshpuckett.me), from the allo-font package. */
+  @font-face { font-family: "Allo"; src: url("../../apps/mobile/node_modules/allo-font/fonts/webfonts/AlloVariable.woff2") format("woff2"), url("https://cdn.jsdelivr.net/npm/allo-font@1.2.3/fonts/webfonts/AlloVariable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+  :root { color-scheme: light dark; --page: #f2f2f4; --ink: #1d1d1f; --muted: #6e6e73; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #0e0e10; --ink: #f2f2f7; --muted: #98989f; } }
+  :root[data-theme="dark"] { --page: #0e0e10; --ink: #f2f2f7; --muted: #98989f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 16px 64px; background: var(--page); color: var(--ink); font: 15px/1.45 "Allo", -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 6px; }
+  .lede { color: var(--muted); margin: 0 0 18px; max-width: 720px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 40px; font-size: 13px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 7px; }
+  .legend i { width: 9px; height: 9px; border-radius: 50%; }
+  section { margin-bottom: 60px; }
+  h2 { font-size: 21px; font-weight: 700; margin: 0 0 4px; letter-spacing: -.01em; }
+  .tag { color: var(--muted); margin: 0 0 16px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 16px 0 0; }
+  .sw { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .sw i { width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.3); }
+
+  /* ---------- the phone, 874 x 402 points, scaled to fit ---------- */
+  .frame { width: 100%; aspect-ratio: 874 / 402; position: relative; container-type: inline-size; }
+  .phone {
+    position: absolute; left: 0; top: 0; width: 874px; height: 402px; transform-origin: 0 0;
+    transform: scale(calc(100cqw / 874px)); border-radius: 62px; overflow: hidden;
+    background: var(--body); font-family: "Allo", -apple-system, "Segoe UI", sans-serif;
+    box-shadow: 0 0 0 6px #0a0a0b, 0 0 0 7px var(--rim), 0 30px 70px rgba(0,0,0,.35);
+  }
+  /* the material: a fine grain and light from the top right */
+  .phone::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: var(--grain), radial-gradient(120% 90% at 78% -20%, var(--sheen-body), transparent 60%); }
+  .phone::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 var(--edge-hi), inset 0 -1px 0 rgba(0,0,0,.35); }
+
+  /* island: the black display set into the body (K-7) */
+  .island { position: absolute; left: 14px; top: 12px; width: 240px; height: 378px; border-radius: 49.5px; background: #000; z-index: 1;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 0 2px var(--island-ring), inset 0 0 0 1px rgba(255,255,255,.05);
+    padding: 26px 18px 18px 46px; color: #fff; }
+  .cam { position: absolute; left: 18px; top: 189px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #1b2030, #050507 70%); }
+  .ihead { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; letter-spacing: -.01em; color: #fff; margin: 0 0 10px 4px; }
+  .ihead i { width: 8px; height: 8px; border-radius: 2px; background: var(--brand); }
+  .row { display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 8px; border-radius: 14px; }
+  .row.hot { background: rgba(255,159,10,.14); }
+  .row .n { width: 9px; font-size: 13px; color: rgba(235,235,245,.5); font-variant-numeric: tabular-nums; }
+  .row .ag { width: 24px; height: 24px; border-radius: 7px; background: #2c2c2e; flex: none; display: grid; place-items: center; }
+  .row .ag::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.85); }
+  .row .t { flex: 1; min-width: 0; font-size: 15px; font-weight: 550; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .g { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .g.run { background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.7); }
+  .g.wait { background: #ff9f0a; box-shadow: 0 0 10px #ff9f0a; }
+  .g.done { background: #30d158; }
+  .g.idle { background: rgba(235,235,245,.25); }
+  .ifoot { position: absolute; left: 46px; right: 18px; bottom: 22px; font-size: 12px; color: rgba(235,235,245,.55); }
+  .ifoot b { color: #ff9f0a; font-weight: 650; }
+
+  /* lights, engraved labels */
+  .lights { position: absolute; left: 282px; right: 68px; top: 16px; height: 24px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .16em; color: var(--label); text-shadow: var(--engrave); }
+  .lights span { display: flex; align-items: center; gap: 8px; }
+  .led { width: 8px; height: 8px; border-radius: 50%; background: var(--led-off); box-shadow: inset 0 1px 2px rgba(0,0,0,.5), 0 1px 0 var(--edge-hi); }
+  .led.ok { background: #30d158; box-shadow: 0 0 8px #30d158, inset 0 -1px 1px rgba(0,0,0,.2); }
+  .led.warn { background: #ff9f0a; box-shadow: 0 0 8px #ff9f0a, inset 0 -1px 1px rgba(0,0,0,.2); }
+
+  /* the key bed: a shallow tray milled into the body */
+  .bed { position: absolute; left: 270px; right: 58px; top: 44px; bottom: 10px; border-radius: 28px; background: var(--bed);
+    box-shadow: inset 0 3px 8px rgba(0,0,0,.35), inset 0 1px 2px rgba(0,0,0,.4), 0 1px 0 var(--edge-hi); }
+  .grid { position: absolute; left: 278px; right: 66px; top: 51px; bottom: 19px; display: grid;
+    grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); gap: 9px; }
+
+  /* a key: a top face, a side wall, a contact shadow and an ambient shadow */
+  .key { position: relative; border-radius: 17px; background: var(--face); color: var(--ink-key); padding: 11px 13px 13px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    border: var(--key-border, none);
+    box-shadow: inset 0 1px 0 var(--lip), inset 0 -2px 3px rgba(0,0,0,.18), 0 4px 0 var(--wall), 0 6px 6px rgba(0,0,0,.28), 0 12px 22px rgba(0,0,0,.22);
+    backdrop-filter: var(--blur, none); -webkit-backdrop-filter: var(--blur, none); transform: translateY(-3px); }
+  .key::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--dome); }
+  .key .lg { position: relative; font-size: 14.5px; font-weight: 600; letter-spacing: -.005em; line-height: 1.15; }
+  .key.k-num { justify-content: center; align-items: center; }
+  .key.k-num .lg { font-size: 25px; font-weight: 550; font-variant-numeric: tabular-nums; }
+  .key .dot { position: absolute; left: 12px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--dot-off); box-shadow: inset 0 1px 1px rgba(0,0,0,.4); }
+  .key.lit-run .dot { background: #fff; box-shadow: 0 0 7px #fff; }
+  .key.lit-warn .dot { background: #ff9f0a; box-shadow: 0 0 8px #ff9f0a; }
+  .key.lit-ok .dot { background: #30d158; box-shadow: 0 0 7px #30d158; }
+  .key.lit-warn { box-shadow: inset 0 1px 0 var(--lip), inset 0 -2px 3px rgba(0,0,0,.18), 0 4px 0 var(--wall), 0 6px 6px rgba(0,0,0,.28), 0 0 0 1.5px rgba(255,159,10,.75), 0 10px 26px rgba(255,159,10,.35); }
+  .key .gl { position: absolute; right: 13px; top: 10px; font-size: 14px; opacity: .7; }
+  .key .hint { position: absolute; right: 13px; top: 11px; font-size: 11.5px; font-weight: 500; opacity: .55; }
+  .key.dim .lg, .key.dim .gl { opacity: .4; }
+  .key.k-allow { --face: var(--accent-face); --wall: var(--accent-wall); --lip: var(--accent-lip); --ink-key: var(--accent-ink); --key-border: var(--accent-border, none); }
+  .key.k-allow .lg { text-align: right; }
+  .k-deny { grid-column: 4 / 6; } .k-allow { grid-column: 4 / 6; grid-row: 2 / 4; }
+  .k-red { grid-column: 1 / 3; } .k-send { grid-column: 4 / 6; }
+
+  /* effort wheel: a machined cylinder in a slot */
+  .slot { position: absolute; right: 12px; top: 90px; width: 40px; height: 222px; border-radius: 20px; background: var(--bed); box-shadow: inset 0 2px 6px rgba(0,0,0,.45), 0 1px 0 var(--edge-hi); }
+  .wheel { position: absolute; right: 16px; top: 96px; width: 32px; height: 210px; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(90deg, var(--cyl-dark), var(--cyl-light) 42%, var(--cyl-dark)); }
+  .wheel::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(0,0,0,.28) 0 1px, rgba(255,255,255,.10) 1px 2px, transparent 2px 5px);
+    -webkit-mask: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); mask: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); }
+  .wheel::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--brand); box-shadow: 0 0 8px var(--brand); }
+  .wlabel { position: absolute; right: 8px; top: 320px; width: 48px; text-align: center; font-size: 9.5px; font-weight: 700; letter-spacing: .16em; color: var(--label); text-shadow: var(--engrave); }
+
+  /* =============== A. Graphite: dark anodised body, black caps, signal orange =============== */
+  .graphite {
+    --body: linear-gradient(165deg, #34353a 0%, #1f2023 100%);
+    --grain: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px);
+    --sheen-body: rgba(255,255,255,.10); --edge-hi: rgba(255,255,255,.08); --rim: #4a4b50; --island-ring: rgba(255,255,255,.06);
+    --label: rgba(235,235,245,.42); --engrave: 0 -1px 0 rgba(0,0,0,.6); --led-off: #141416; --bed: #17181a;
+    --face: linear-gradient(180deg, #2e2f33, #222326); --wall: #0d0d0f; --lip: rgba(255,255,255,.16); --ink-key: #f2f2f4; --dot-off: #111;
+    --dome: radial-gradient(130% 100% at 50% -10%, rgba(255,255,255,.12), transparent 55%);
+    --brand: #ff6a13;
+    --accent-face: linear-gradient(180deg, #ff7a2a, #f25c0c); --accent-wall: #a83b04; --accent-lip: rgba(255,255,255,.45); --accent-ink: #fff;
+    --cyl-dark: #121214; --cyl-light: #55575d;
+  }
+  /* =============== B. Silver: bead-blasted aluminium, white caps, system blue =============== */
+  .silver {
+    --body: linear-gradient(165deg, #e4e5e8 0%, #c6c8cd 100%);
+    --grain: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1.2px) 0 0 / 3px 3px;
+    --sheen-body: rgba(255,255,255,.7); --edge-hi: rgba(255,255,255,.75); --rim: #d8d9dc; --island-ring: rgba(255,255,255,.6);
+    --label: #75777d; --engrave: 0 1px 0 rgba(255,255,255,.8); --led-off: #a9abb1; --bed: #b9bbc0;
+    --face: linear-gradient(180deg, #fdfdfd, #eeeff1); --wall: #a7a9ae; --lip: #ffffff; --ink-key: #1d1d1f; --dot-off: #d1d2d6;
+    --dome: radial-gradient(130% 100% at 50% -10%, rgba(255,255,255,.9), transparent 55%);
+    --brand: #0a84ff;
+    --accent-face: linear-gradient(180deg, #2b95ff, #0a7af0); --accent-wall: #0656b0; --accent-lip: rgba(255,255,255,.5); --accent-ink: #fff;
+    --cyl-dark: #9a9ca2; --cyl-light: #f7f7f8;
+  }
+  .silver .key { box-shadow: inset 0 1px 0 var(--lip), inset 0 -2px 3px rgba(0,0,0,.06), 0 4px 0 var(--wall), 0 6px 6px rgba(40,44,60,.18), 0 12px 22px rgba(40,44,60,.16); }
+  .silver .key.lit-run .dot { background: #1d1d1f; box-shadow: none; }
+  .silver .row .g.run { background: #fff; }
+  .silver .bed { box-shadow: inset 0 3px 8px rgba(40,44,60,.28), inset 0 1px 2px rgba(40,44,60,.3), 0 1px 0 var(--edge-hi); }
+
+  /* =============== C. Glass: dark body, clear Liquid Glass caps, green =============== */
+  .glass {
+    --body: radial-gradient(70% 90% at 75% 30%, #2a3a33 0%, transparent 70%), linear-gradient(165deg, #1d2024 0%, #0e0f11 100%);
+    --grain: repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px);
+    --sheen-body: rgba(255,255,255,.08); --edge-hi: rgba(255,255,255,.07); --rim: #3c3e43; --island-ring: rgba(255,255,255,.07);
+    --label: rgba(235,235,245,.45); --engrave: none; --led-off: rgba(255,255,255,.12); --bed: rgba(0,0,0,.28);
+    --face: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)); --wall: rgba(255,255,255,.07); --lip: rgba(255,255,255,.5); --ink-key: #fff; --dot-off: rgba(255,255,255,.18);
+    --key-border: 1px solid rgba(255,255,255,.18);
+    --blur: blur(16px) saturate(160%);
+    --dome: linear-gradient(155deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 70%, rgba(255,255,255,.10) 100%);
+    --brand: #30d158;
+    --accent-face: linear-gradient(180deg, rgba(60,230,120,.75), rgba(36,190,90,.7)); --accent-wall: rgba(20,110,55,.8); --accent-lip: rgba(255,255,255,.6); --accent-ink: #fff; --accent-border: 1px solid rgba(255,255,255,.3);
+    --cyl-dark: rgba(255,255,255,.05); --cyl-light: rgba(255,255,255,.28);
+  }
+  .glass .key { box-shadow: inset 0 1px 0 var(--lip), inset 0 -8px 14px rgba(255,255,255,.04), 0 3px 0 var(--wall), 0 8px 10px rgba(0,0,0,.3), 0 16px 28px rgba(0,0,0,.28); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Deck: three brand directions</h1>
+  <p class="lede">The deck as a piece of hardware, with Allo as its type. Each direction is one neutral material plus one brand colour, used only on the Allow key, the wheel's marker and the logo. Every direction uses the same status lights, so their meaning never changes.</p>
+  <div class="legend">
+    <span><i style="background:#fff;box-shadow:0 0 0 1px rgba(127,127,127,.5)"></i>Working (dark on the silver keys)</span>
+    <span><i style="background:#ff9f0a"></i>Waiting for you</span>
+    <span><i style="background:#30d158"></i>Finished</span>
+    <span><i style="background:#ff453a"></i>Error</span>
+  </div>
+
+  <template id="deck">
+    <div class="island">
+      <div class="cam"></div>
+      <div class="ihead"><i></i>Deck</div>
+      <div class="row"><span class="n">1</span><span class="ag"></span><span class="t">Handoff documents review</span><span class="g run"></span></div>
+      <div class="row hot"><span class="n">2</span><span class="ag"></span><span class="t">web-app</span><span class="g wait"></span></div>
+      <div class="row"><span class="n">3</span><span class="ag"></span><span class="t">docs-site</span><span class="g done"></span></div>
+      <div class="row"><span class="n">4</span><span class="ag"></span><span class="t">infra</span><span class="g idle"></span></div>
+      <div class="ifoot"><b>web-app</b> wants to run a command.</div>
+    </div>
+    <div class="lights"><span><i class="led ok"></i>LINK</span><span>REQUEST<i class="led warn"></i></span></div>
+    <div class="bed"></div>
+    <div class="grid">
+      <div class="key k-num lit-run"><i class="dot"></i><span class="lg">1</span></div>
+      <div class="key k-num lit-warn"><i class="dot"></i><span class="lg">2</span></div>
+      <div class="key k-num lit-ok"><i class="dot"></i><span class="lg">3</span></div>
+      <div class="key k-deny"><span class="gl">✕</span><span class="lg">deny</span></div>
+      <div class="key k-num"><i class="dot"></i><span class="lg">4</span></div>
+      <div class="key k-num"><i class="dot"></i><span class="lg">5</span></div>
+      <div class="key k-num"><i class="dot"></i><span class="lg">6</span></div>
+      <div class="key k-allow"><span class="gl">✓</span><span class="lg">allow</span></div>
+      <div class="key"><span class="lg">run<br>tests</span></div>
+      <div class="key"><span class="lg">explain</span></div>
+      <div class="key"><span class="lg">always<br>allow</span></div>
+      <div class="key k-red"><span class="hint">hold to talk</span><span class="lg">redirect</span></div>
+      <div class="key"><span class="lg">cancel</span></div>
+      <div class="key k-send dim"><span class="gl">↑</span><span class="lg">send</span></div>
+    </div>
+    <div class="slot"></div>
+    <div class="wheel"></div>
+    <div class="wlabel">EFFORT</div>
+  </template>
+
+  <section>
+    <h2>A. Graphite</h2>
+    <p class="tag">Dark anodised aluminium with black keycaps, and signal orange as the brand colour. It reads as a pro tool.</p>
+    <div class="frame"><div class="phone graphite"></div></div>
+    <div class="swatches">
+      <span class="sw"><i style="background:#2B2C30"></i>Graphite #2B2C30</span>
+      <span class="sw"><i style="background:#26272A"></i>Keycap #26272A</span>
+      <span class="sw"><i style="background:#FF6A13"></i>Signal orange #FF6A13</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>B. Silver</h2>
+    <p class="tag">Bead-blasted aluminium with white keycaps, and the system blue as the brand colour. It looks like an Apple accessory.</p>
+    <div class="frame"><div class="phone silver"></div></div>
+    <div class="swatches">
+      <span class="sw"><i style="background:#D6D7DB"></i>Aluminium #D6D7DB</span>
+      <span class="sw"><i style="background:#F6F6F7"></i>Keycap #F6F6F7</span>
+      <span class="sw"><i style="background:#0A84FF"></i>Blue #0A84FF</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>C. Glass</h2>
+    <p class="tag">A dark body with clear Liquid Glass keycaps, and green as the brand colour. It is the most iOS-native, and Allow reads as "go".</p>
+    <div class="frame"><div class="phone glass"></div></div>
+    <div class="swatches">
+      <span class="sw"><i style="background:#16181B"></i>Body #16181B</span>
+      <span class="sw"><i style="background:rgba(255,255,255,.14)"></i>Glass, 13% white</span>
+      <span class="sw"><i style="background:#30D158"></i>Green #30D158</span>
+    </div>
+  </section>
+</main>
+<script>
+  const tpl = document.getElementById('deck');
+  document.querySelectorAll('.phone').forEach((p) => p.appendChild(tpl.content.cloneNode(true)));
+</script>
+</body>
+</html>

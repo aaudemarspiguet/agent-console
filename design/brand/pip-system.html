@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip System</title>
+<style>
+  @font-face { font-family: "Allo"; src: url("../../apps/mobile/node_modules/allo-font/fonts/webfonts/AlloVariable.woff2") format("woff2"), url("https://cdn.jsdelivr.net/npm/allo-font@1.2.3/fonts/webfonts/AlloVariable.woff2") format("woff2"); font-weight: 100 900; }
+  :root { color-scheme: dark; --bg: #0e0e10; --card: #000; --line: #222226; --dim: #8e8e93; --ink: #f2f2f7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 16px 56px; background: var(--bg); color: var(--ink); font: 15px/1.45 "Allo", -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  p { color: var(--dim); margin: 0 0 18px; max-width: 780px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; margin-bottom: 16px; }
+  .rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 4px; }
+  .rule { background: #0b0b0d; border-radius: 14px; padding: 12px 14px; }
+  .rule b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .rule span { font-size: 13px; color: var(--dim); }
+  table { width: 100%; border-collapse: separate; border-spacing: 6px; }
+  th { font-size: 12px; font-weight: 600; color: var(--dim); text-align: center; padding: 0 0 4px; }
+  th.agent { text-align: left; width: 120px; }
+  td { background: #0b0b0d; border-radius: 14px; text-align: center; padding: 12px 0 8px; }
+  td.agent { background: none; text-align: left; font-size: 14px; font-weight: 600; padding-left: 4px; }
+  td.agent small { display: block; font-weight: 400; color: var(--dim); font-size: 12px; }
+  .pip { width: 60px; height: 60px; display: inline-block; color: #f2f2f7; }
+  .pip.s { width: 24px; height: 24px; vertical-align: middle; }
+  .pip .lip { fill: var(--shade, #151517); stroke: var(--shade, #151517); stroke-width: 1.4; stroke-linejoin: round; }
+  .pip .face { fill: var(--body, #2e2e33); stroke: var(--body, #2e2e33); stroke-width: 1.4; stroke-linejoin: round; }
+  .pip .hi { fill: none; stroke: rgba(255,255,255,.12); stroke-width: .5; }
+  .pip .ft { fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+  .pip .dot { fill: currentColor; stroke: none; }
+  .pip g { transform-box: view-box; }
+  .pip .sclera { fill: #f2f2f7; } .pip .pupil { fill: #141416; } .pip .shine { fill: #fff; } .pip .lid { fill: var(--body, #2e2e33); } .pip .lidline { fill: none; stroke: #18181b; stroke-width: .5; stroke-linecap: round; }
+
+  .island { background: #000; border-radius: 30px; padding: 16px 14px; max-width: 300px; }
+  .island h3 { margin: 0 0 8px 8px; font-size: 17px; }
+  .row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; border-radius: 12px; }
+  .row .n { width: 9px; font-size: 13px; color: rgba(235,235,245,.5); }
+  .row .t { flex: 1; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .compare { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .compare > div { flex: 1; min-width: 260px; }
+  .compare p { font-size: 13px; margin: 8px 0 0; }
+  .old .row .g { font-size: 13px; width: 14px; text-align: center; }
+  .old .ag { width: 24px; height: 24px; border-radius: 7px; background: #2c2c2e; }
+  .head { display: flex; align-items: center; gap: 12px; padding: 4px 8px 0; }
+  .head .tt b { display: block; font-size: 17px; }
+  .head .tt span { font-size: 14px; color: rgba(235,235,245,.6); }
+  .lights { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .light { background: #0b0b0d; border-radius: 14px; padding: 16px 6px 10px; display: grid; justify-items: center; gap: 10px; }
+  .light span { font-size: 12px; color: var(--dim); text-align: center; }
+  .lamp { width: 54px; height: 54px; border-radius: 12px; background: #2a2a2e; position: relative; box-shadow: inset 0 -3px 0 rgba(0,0,0,.4); }
+  .lamp::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 50% 50%, var(--c), transparent 70%); opacity: var(--o, 1); }
+  .lamp i { position: absolute; top: 7px; left: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+  .lamp.idle::after { --o: .12; } .lamp.idle i { opacity: .35; box-shadow: none; }
+  .lamp.think::after { animation: lbreathe 2.6s ease-in-out infinite; }
+  .lamp.run::after { animation: lshimmer 0.9s ease-in-out infinite; }
+  .lamp.wait::after, .lamp.wait i { animation: lblink 0.8s steps(1) infinite; }
+  .lamp.done::after { --o: .9; }
+  .lamp.err::after, .lamp.err i { animation: lflicker 2.2s linear infinite; }
+  @keyframes lbreathe { 0%, 100% { opacity: .25; } 50% { opacity: .85; } }
+  @keyframes lshimmer { 0%, 100% { opacity: .6; } 50% { opacity: .95; } }
+  @keyframes lblink { 0% { opacity: 1; } 50% { opacity: .08; } }
+  @keyframes lflicker { 0%, 6%, 12%, 100% { opacity: .9; } 3%, 9% { opacity: .05; } }
+  @media (max-width: 760px) { .rules { grid-template-columns: 1fr; } th.agent { width: 84px; } .pip { width: 40px; height: 40px; } }
+  .palrow { display: flex; align-items: center; gap: 24px; padding: 18px 20px; border-radius: 18px; background: #111113; margin-top: 12px; text-decoration: none; color: inherit; border: 1px solid transparent; }
+  .palrow.on { border-color: #3a3a3f; background: #161618; }
+  .palrow .pn { width: 210px; display: flex; flex-direction: column; gap: 4px; } .palrow .pn span { color: #8e8e93; font-size: 13px; }
+  .palrow .pb { display: flex; gap: 22px; flex-wrap: wrap; } .palrow .pip { width: 64px; height: 64px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bots: colour and shape for who, face and rhythm for state</h1>
+  <p>Each property of the mark carries exactly one job, so nothing is said twice and two jobs never share a property.</p>
+
+  <section id="palettes"><h2>Colour: three palettes to choose from</h2><p class="sub">The same six bots in each, in mixed states. Click a palette to redraw the whole board in it.</p><div id="palrows"></div></section>
+<section>
+    <div class="rules">
+      <div class="rule"><b>Colour and shape say which session</b><span>Each running session is its own bot: a colour and a silhouette, handed out when it starts and kept until it ends, never two alike at once. Its number key glows in the same colour, so key and bot match at a glance.</span></div>
+      <div class="rule"><b>The eyes and the body say its state, in the island</b><span>No mouth. Big eyes whose lids carry the mood (heavy, slanted, one raised), and a soft body that squashes, sways, hops or slumps. The same six on every bot.</span></div>
+      <div class="rule"><b>The rhythm says its state, on the plate</b><span>A key's light keeps its bot's colour and shows the state by how it behaves: dim, breathing, shimmering, blinking, steady or flickering. No colour means a state any more.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Six bots, every state</h2>
+    <p>One bot per running session, like a team of bots each with its own job. Read across a row and the shape never changes; read down a column and the face never changes.</p>
+    <table id="matrix"></table>
+  </section>
+
+  <section>
+    <h2>On the plate: one colour per key, the rhythm is the state</h2>
+    <p>Session 2's key always glows in its bot's colour. What the light does says the state. The island shows the face; the key needs only its light.</p>
+    <div class="lights" id="lights"></div>
+  </section>
+
+  <section>
+    <h2>In the island</h2>
+    <div class="compare">
+      <div>
+        <div class="island" id="newList"></div>
+        <p><b style="color:var(--ink)">Proposed.</b> A row is the number, its bot and the title. The bot's shape tells the sessions apart at a glance and its face shows the state. Status glyphs and status colours are gone from the rows.</p>
+      </div>
+      <div>
+        <div class="island old">
+          <h3>Agents</h3>
+          <div class="row"><span class="n">1</span><span class="ag"></span><span class="t">api-server</span><span class="g">◌</span></div>
+          <div class="row" style="background:rgba(255,159,10,.14)"><span class="n">2</span><span class="ag"></span><span class="t">web-app</span><span class="g" style="color:#ff9f0a">!</span></div>
+          <div class="row"><span class="n">3</span><span class="ag"></span><span class="t">docs-site</span><span class="g" style="color:#30d158">✓</span></div>
+          <div class="row"><span class="n">4</span><span class="ag"></span><span class="t">infra</span><span class="g" style="color:#64d2ff">…</span></div>
+        </div>
+        <p><b style="color:var(--ink)">Today.</b> State is said up to three times: the icon, a coloured glyph and a coloured row. The icon is the provider's logo, which says nothing about the job.</p>
+      </div>
+      <div>
+        <div class="island" id="header"></div>
+        <p><b style="color:var(--ink)">The session view.</b> Opening a session adds the state as words, for anyone who can't read the face yet. That's a different level of detail, not a repeat in the same place.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="bots.js"></script>
+<script>
+  // Silhouettes in a 24 x 24 box: the lip (darker, the keycap's side) and the face set above it.
+  const { SHAPES: RAW, COLORS, FACES } = window.Bots;
+  const NAMES = { square: 'Square', round: 'Round', hex: 'Hexagon', capsule: 'Capsule', diamond: 'Diamond', cog: 'Cog' };
+  const SHAPES = Object.fromEntries(Object.keys(RAW).map((k) => [k, { name: NAMES[k] }]));
+  const pip = (shape, face, small) => {
+    const bd = (-Math.random() * 5).toFixed(2), ld = (-Math.random() * 5).toFixed(2), bl = (3.6 + Math.random() * 2.8).toFixed(2);
+    return window.Bots.draw(shape, face, { className: 'pip' + (small ? ' s' : ''), style: `--bd:${bd}s;--ld:${ld}s;--blink:${bl}s` });
+  };
+    const MIXED = ['run', 'wait', 'done', 'idle', 'err', 'think'];
+  document.getElementById('palrows').innerHTML = Object.entries(window.Bots.PALETTES).map(([key, P]) =>
+    `<a class="palrow${key === window.Bots.current ? ' on' : ''}" href="?palette=${key}"><div class="pn"><b>${P.name}</b><span>${P.note}</span></div><div class="pb">${window.Bots.ORDER.map((sh, i) => window.Bots.draw(sh, MIXED[i], { palette: key, className: 'pip', style: `--ld:${(-Math.random() * 5).toFixed(2)}s;--bd:${(-Math.random() * 5).toFixed(2)}s` })).join('')}</div></a>`).join('');
+  const faceKeys = Object.keys(FACES);
+  document.getElementById('matrix').innerHTML =
+    `<tr><th class="agent">Bot (shape)</th>${faceKeys.map((f) => `<th>${FACES[f].label}</th>`).join('')}</tr>` +
+    Object.entries(SHAPES).map(([k, S]) => `<tr><td class="agent">${S.name}<small>${COLORS[k]}</small></td>${faceKeys.map((f) => `<td>${pip(k, f)}</td>`).join('')}</tr>`).join('');
+  const rows = [['1', 'square', 'run', 'api-server'], ['2', 'round', 'wait', 'web-app'], ['3', 'hex', 'done', 'docs-site'], ['4', 'capsule', 'think', 'infra'], ['5', 'diamond', 'err', 'mobile-app'], ['6', 'cog', 'idle', 'data-jobs']];
+  document.getElementById('newList').innerHTML = '<h3>Agents</h3>' + rows.map(([n, sh, f, t]) => `<div class="row"><span class="n">${n}</span>${pip(sh, f, true)}<span class="t">${t}</span></div>`).join('');
+  document.getElementById('lights').innerHTML = faceKeys.map((f) => `<div class="light"><div class="lamp ${f}" style="--c:${COLORS.round}"><i></i></div><span>${FACES[f].label}<br>${{ idle: 'dim', think: 'breathing', run: 'shimmering', wait: 'blinking', done: 'steady', err: 'flickering' }[f]}</span></div>`).join('');
+  document.getElementById('header').innerHTML = `<div class="head">${pip('round', 'wait')}<div class="tt"><b>web-app</b><span>Needs approval</span></div></div>`;
+</script>
+</body>
+</html>

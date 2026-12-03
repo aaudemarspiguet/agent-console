@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eye Study</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #000; color: #f2f2f7; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.02em; }
+  p { color: #a1a1a6; margin: 0 0 14px; max-width: 780px; }
+  section { background: #0c0c0e; border-radius: 28px; padding: 24px 28px; margin-top: 22px; }
+  table { border-collapse: separate; border-spacing: 8px; }
+  th { font-size: 12px; color: #8e8e93; font-weight: 500; }
+  td.k { width: 190px; vertical-align: middle; } td.k b { display: block; } td.k span { font-size: 12px; color: #8e8e93; display: block; line-height: 1.35; }
+  td.cell { background: #121214; border-radius: 16px; width: 112px; height: 112px; text-align: center; vertical-align: middle; }
+  td.tiny { width: 60px; }
+  svg { width: 84px; height: 84px; overflow: visible; }
+  svg.s { width: 26px; height: 26px; }
+  .switch { display: inline-flex; gap: 6px; } .switch button { background: #1c1c1f; color: #f2f2f7; border: 0; border-radius: 99px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; } .switch button.on { background: #f2f2f7; color: #000; }
+  g.blink { transform-box: view-box; transform-origin: 12px 14px; animation: blink var(--b, 4.6s) var(--d, 0s) infinite; }
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+  g.body { transform-box: view-box; transform-origin: 12px 23px; animation: breathe 4s var(--d, 0s) ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scale(1.03, .96); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Making the eyes cute</h1>
+  <p>Every row follows the rules that make a face read as cute: big eyes, set low on the face and wide apart, round or a little tall, a big highlight high and a small one low, and no mouth. What changes from row to row is the eye itself. The last column is the size it will be in the island.</p>
+  <div class="switch" id="col"></div>
+  <section><table id="t"></table></section>
+</main>
+<script>
+  const BODY = { Coral: '#FF7A4D', Raspberry: '#F0306E', Sky: '#3EC6FF', Mint: '#2FE0B0', Lilac: '#B79CFF', Ivory: '#F4F1EA' };
+  let body = '#3EC6FF', uid = 0;
+  const mix = (h, k) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
+  // eyes sit low (y 14 on a 24 face) and wide (x 7.6 and 16.4)
+  const L = 7.6, R = 16.4, Y = 14;
+  const shine = (x, y, r) => `<circle cx="${x - r * 0.38}" cy="${y - r * 0.45}" r="${r * 0.36}" fill="#fff"/><circle cx="${x + r * 0.4}" cy="${y + r * 0.42}" r="${r * 0.15}" fill="#fff" fill-opacity=".85"/>`;
+  const happy = (x, y, w, ink, sw) => `<path d="M${x - w} ${y + 0.5}q${w} ${-w * 1.5} ${w * 2} 0" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const sleepy = (x, y, w, ink, sw) => `<path d="M${x - w} ${y - 0.3}q${w} ${w * 1.1} ${w * 2} 0" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const blush = (c) => `<ellipse cx="${L - 1.6}" cy="${Y + 3.4}" rx="1.9" ry="1" fill="#FF5C8A" fill-opacity="${c === '#F4F1EA' ? 0.45 : 0.55}"/><ellipse cx="${R + 1.6}" cy="${Y + 3.4}" rx="1.9" ry="1" fill="#FF5C8A" fill-opacity="${c === '#F4F1EA' ? 0.45 : 0.55}"/>`;
+
+  const STYLES = [
+    { name: 'Glossy ovals', note: 'tall dark ovals, two highlights', eye: (x, s) => {
+      const k = s === 'wait' ? 1.18 : 1, rx = 2.15 * k, ry = 2.75 * k;
+      return `<ellipse cx="${x}" cy="${Y}" rx="${rx}" ry="${ry}" fill="#121216"/>${shine(x, Y, rx * 1.15)}`; } },
+    { name: 'Glossy ovals and blush', note: 'the same, with soft cheeks', blush: true, eye: (x, s) => {
+      const k = s === 'wait' ? 1.18 : 1, rx = 2.15 * k, ry = 2.75 * k;
+      return `<ellipse cx="${x}" cy="${Y}" rx="${rx}" ry="${ry}" fill="#121216"/>${shine(x, Y, rx * 1.15)}`; } },
+    { name: 'Sparkle', note: 'a glow rising from the bottom of the eye, like a lit marble', eye: (x, s, id) => {
+      const k = s === 'wait' ? 1.18 : 1, rx = 2.25 * k, ry = 2.8 * k;
+      return `<defs><linearGradient id="${id}${x}" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#101014"/><stop offset="1" stop-color="${mix(body, 0.75)}"/></linearGradient></defs>
+        <ellipse cx="${x}" cy="${Y}" rx="${rx}" ry="${ry}" fill="url(#${id}${x})"/>${shine(x, Y, rx * 1.2)}`; } },
+    { name: 'Button eyes', note: 'round, with a thin bright ring like a toy', eye: (x, s) => {
+      const r = s === 'wait' ? 2.9 : 2.5;
+      return `<circle cx="${x}" cy="${Y}" r="${r + 0.5}" fill="#fff" fill-opacity=".9"/><circle cx="${x}" cy="${Y}" r="${r}" fill="#121216"/>${shine(x, Y, r)}`; } },
+    { name: 'Big and close', note: 'larger eyes that nearly meet; the most baby-like', eye: (x, s) => {
+      const k = s === 'wait' ? 1.1 : 1, cx = x === L ? 8.9 : 15.1, rx = 2.8 * k, ry = 3.3 * k;
+      return `<ellipse cx="${cx}" cy="${Y - 0.3}" rx="${rx}" ry="${ry}" fill="#121216"/>${shine(cx, Y - 0.3, rx * 1.1)}`; } },
+    { name: 'Glass marbles', note: 'like Lucas: huge eyes that nearly touch, a big black pupil with a thin ring in the bot’s own colour, one big highlight', big: true, eye: (x, s, id) => {
+      const k = s === 'wait' ? 1.08 : 1, cx = x === L ? 8.25 : 15.75, cy = 12.6, rx = 3.55 * k, ry = 4.0 * k, g = id + 'm' + cx;
+      return `<defs><radialGradient id="${g}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#050505"/><stop offset=".7" stop-color="#0b0a0a"/><stop offset=".8" stop-color="${mix(body, 0.62)}"/><stop offset=".9" stop-color="${mix(body, 0.95)}"/><stop offset="1" stop-color="${mix(body, 0.45)}"/></radialGradient></defs>
+        <ellipse cx="${cx}" cy="${cy + 0.25}" rx="${rx + 0.35}" ry="${ry + 0.35}" fill="#000" fill-opacity=".28"/>
+        <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${g})"/>
+        <rect x="${cx - rx * 0.62}" y="${cy - ry * 0.72}" width="${rx * 0.62}" height="${ry * 0.5}" rx="${rx * 0.2}" fill="#fff" fill-opacity=".92" transform="rotate(-12 ${cx} ${cy})"/>
+        <circle cx="${cx + rx * 0.42}" cy="${cy + ry * 0.38}" r="${rx * 0.13}" fill="#fff" fill-opacity=".8"/>
+        <path d="M${cx - rx * 0.7} ${cy + ry * 0.55}q${rx * 0.7} ${ry * 0.42} ${rx * 1.4} 0" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width=".5" stroke-linecap="round"/>`; } },
+  ];
+  const STATES = [['idle', 'Idle'], ['wait', 'Needs approval'], ['done', 'Finished']];
+  const bot = (st, s, small) => {
+    const id = 'e' + uid++, ink = '#121216';
+    let eyes;
+    const xl = st.big ? 8.25 : st.name === 'Big and close' ? 8.9 : L, xr = st.big ? 15.75 : st.name === 'Big and close' ? 15.1 : R, w = st.big ? 2.8 : 2, yy = st.big ? 13 : Y;
+    if (s === 'done') eyes = happy(xl, yy, w, ink, st.big ? 1.3 : 1.15) + happy(xr, yy, w, ink, st.big ? 1.3 : 1.15);
+    else if (s === 'idle') eyes = sleepy(xl, yy, w, ink, st.big ? 1.3 : 1.15) + sleepy(xr, yy, w, ink, st.big ? 1.3 : 1.15);
+    else eyes = `<g class="blink">${st.eye(L, s, id)}${st.eye(R, s, id)}</g>`;
+    const cheeks = st.blush || s === 'done' ? blush(body) : '';
+    return `<svg class="${small ? 's' : ''}" viewBox="0 0 24 24" style="--d:${(-Math.random() * 4).toFixed(2)}s"><defs><linearGradient id="${id}b" x1="0" y1="1" x2="0" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${mix(body, 1.1)}"/><stop offset="1" stop-color="${mix(body, 0.92)}"/></linearGradient></defs>
+      <g class="body"><rect x="1" y="1.6" width="22" height="21.6" rx="7" fill="${mix(body, 0.66)}"/><rect x="1.6" y="1" width="20.8" height="20" rx="6.6" fill="url(#${id}b)"/>
+      <path d="M7 2.5h10" stroke="#fff" stroke-opacity=".35" stroke-width=".6" stroke-linecap="round"/>${cheeks}${eyes}</g></svg>`;
+  };
+  const render = () => {
+    document.getElementById('t').innerHTML = `<tr><th></th>${STATES.map(([, l]) => `<th>${l}</th>`).join('')}<th>Island size</th></tr>` +
+      STYLES.map((st) => `<tr><td class="k"><b>${st.name}</b><span>${st.note}</span></td>${STATES.map(([s]) => `<td class="cell">${bot(st, s)}</td>`).join('')}<td class="cell tiny">${bot(st, 'wait', true)}</td></tr>`).join('');
+  };
+  document.getElementById('col').innerHTML = Object.entries(BODY).map(([n, c]) => `<button data-c="${c}" class="${c === body ? 'on' : ''}">${n}</button>`).join('');
+  document.querySelectorAll('#col button').forEach((b) => b.onclick = () => { body = b.dataset.c; document.querySelectorAll('#col button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
+  render();
+</script>
+</body>
+</html>

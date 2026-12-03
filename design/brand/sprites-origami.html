@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot Concepts</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #000; color: #f2f2f7; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 21px; margin: 0 0 6px; }
+  p { color: #a1a1a6; margin: 0 0 14px; max-width: 820px; }
+  section { background: #0c0c0e; border-radius: 28px; padding: 24px 28px; margin-top: 22px; }
+  table { border-collapse: separate; border-spacing: 8px; }
+  th { font-size: 12px; color: #8e8e93; font-weight: 500; }
+  td.k { width: 96px; } td.k b { display: block; } td.k span { font-size: 12px; color: #8e8e93; }
+  td.cell { background: #121214; border-radius: 16px; width: 112px; height: 112px; text-align: center; vertical-align: middle; }
+  svg.sp { width: 80px; height: 80px; shape-rendering: crispEdges; overflow: visible; }
+  svg.og { width: 84px; height: 84px; overflow: visible; }
+  .row { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .island { background: #000; border: 1px solid #222; border-radius: 34px; padding: 16px 20px; width: 250px; }
+  .island .r { display: flex; align-items: center; gap: 10px; height: 44px; font-weight: 600; }
+  .island .r i { font-style: normal; color: #636366; width: 10px; font-weight: 500; font-size: 13px; }
+  .island svg.sp, .island svg.og { width: 30px; height: 30px; }
+  .zoo { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; flex: 1; min-width: 300px; }
+  .zoo div { background: #121214; border-radius: 14px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+  .zoo svg.sp { width: 56px; height: 56px; }
+  button.b { background: #f2f2f7; color: #000; border: 0; border-radius: 99px; padding: 7px 16px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 12px; }
+
+  /* origami motion */
+  svg.og g.body { transform-box: view-box; transform-origin: 12px 22px; }
+  svg.og .flapL { transform-box: fill-box; transform-origin: 100% 100%; } svg.og .flapR { transform-box: fill-box; transform-origin: 0% 100%; }
+  svg.og.idle g.body { transform: scale(1.04, .9); animation: obreathe 4.6s var(--d, 0s) ease-in-out infinite; }
+  svg.og.idle .flapL, svg.og.idle .flapR { transform: scaleY(.55); }
+  svg.og.think g.body { animation: otilt 4s var(--d, 0s) ease-in-out infinite; }
+  svg.og.run g.body { animation: obob .6s var(--d, 0s) ease-in-out infinite; }
+  svg.og.run .flapL { animation: flapL .45s ease-in-out infinite; } svg.og.run .flapR { animation: flapR .45s ease-in-out infinite; }
+  svg.og.wait g.body { animation: ohop 1.8s var(--d, 0s) infinite; }
+  svg.og.wait .flapL, svg.og.wait .flapR { animation: perk 1.8s infinite; }
+  svg.og.done g.body { animation: ospin 3.2s var(--d, 0s) ease-in-out infinite; }
+  svg.og.err g.body { transform: rotate(-8deg) scale(.96, .86); filter: saturate(.35) brightness(.85); }
+  svg.og .crease { display: none; } svg.og.err .crease { display: inline; }
+  svg.og .spark { display: none; } svg.og.done .spark { display: inline; animation: twinkle 1.2s ease-in-out infinite; }
+  svg.og .dots { display: none; } svg.og.think .dots { display: inline; }
+  svg.og .dots circle { animation: dot 1.4s infinite; } svg.og .dots circle:nth-child(2) { animation-delay: .2s; } svg.og .dots circle:nth-child(3) { animation-delay: .4s; }
+  @keyframes obreathe { 50% { transform: scale(1.06, .87); } }
+  @keyframes otilt { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(5deg); } }
+  @keyframes obob { 50% { transform: translateY(-.8px); } }
+  @keyframes flapL { 50% { transform: scaleY(.45) skewX(-8deg); } } @keyframes flapR { 50% { transform: scaleY(.45) skewX(8deg); } }
+  @keyframes perk { 0%, 55%, 100% { transform: none; } 70% { transform: scaleY(1.2); } }
+  @keyframes ohop { 0%, 50% { transform: none; } 60% { transform: scale(1.1, .86); } 72% { transform: translateY(-3.6px) scale(.94, 1.08); } 84% { transform: scale(1.1, .88); } 94%, 100% { transform: none; } }
+  @keyframes ospin { 0%, 55%, 100% { transform: none; } 70% { transform: translateY(-2px) scaleX(-1); } 85% { transform: scaleX(1); } }
+  @keyframes twinkle { 50% { opacity: .2; } }
+  @keyframes dot { 0%, 100% { opacity: .15; } 30% { opacity: 1; } }
+  svg.cl { width: 86px; height: 86px; overflow: visible; }
+  .island svg.cl { width: 32px; height: 32px; } .zoo svg.cl { width: 60px; height: 60px; }
+  svg.cl g.body { transform-box: view-box; transform-origin: 12px 22.5px; }
+  svg.cl g.lids { transform-box: view-box; transform-origin: 12px 11.6px; animation: blink var(--b, 4.6s) var(--d, 0s) infinite; }
+  svg.cl.idle g.body { animation: obreathe 4.6s var(--d, 0s) ease-in-out infinite; }
+  svg.cl.think g.body { animation: otilt 4.4s var(--d, 0s) ease-in-out infinite; }
+  svg.cl.run g.body { animation: obob .6s var(--d, 0s) ease-in-out infinite; }
+  svg.cl.wait g.body { animation: ohop 1.9s var(--d, 0s) infinite; }
+  svg.cl.done g.body { animation: cbounce 3s var(--d, 0s) ease-in-out infinite; }
+  svg.cl.err g.body { transform: scale(1.06, .9); }
+  svg.cl.idle g.lids, svg.cl.done g.lids, svg.cl.err g.lids { animation: none; }
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.07); } }
+  @keyframes cbounce { 0%, 55%, 100% { transform: none; } 65% { transform: scale(1.1, .88); } 75% { transform: translateY(-2.2px) scale(.95, 1.06); } 85% { transform: scale(1.06, .94); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pixel sprites, origami and clay</h1>
+  <p>Two fresh directions for the session bots. In both, the creature itself says which session it is, and its pose and motion say the state.</p>
+
+  <section>
+    <h2>Pixel sprites</h2>
+    <p>Each session gets a tiny creature of 10 by 10 pixels, generated from a random seed when the session starts, so no two are ever alike: body, ears or antennae, eyes and legs all vary. The state is a frame animation: asleep with a "z", thinking dots, a walk cycle while running, a "!" and a jump when it needs you, happy eyes and a sparkle when finished, crossed eyes when it fails. Pixel art stays sharp at island size.</p>
+    <table id="spt"></table>
+    <p style="margin-top:18px">Every session is different. A zoo of random ones, and the island:</p>
+    <button class="b" id="reroll">Generate more</button>
+    <div class="row"><div class="island" id="spi"></div><div class="zoo" id="zoo"></div></div>
+  </section>
+
+  <section>
+    <h2>Origami</h2>
+    <p>Each session is a folded-paper animal in its own coloured paper: fox, crane, frog, whale, rabbit, penguin. The fold facets catch the light in two tones. The state is how the paper moves: tucked up when idle, head tilting when thinking, wings or ears flapping while running, perked up and hopping when it needs you, flipping round with a sparkle when finished, crumpled and faded on an error.</p>
+    <table id="ogt"></table>
+    <div class="row" style="margin-top:14px"><div class="island" id="ogi"></div></div>
+  </section>
+
+  <section>
+    <h2>Clay creatures, mix and match</h2>
+    <p>A soft clay creature, and every part is the same clay: the head, the hair, the brows, the eyes, the nose, the moustache, all lit from the same side with the same soft highlight and shadow, and no drawn lines. Each session gets its own colour and its own set of parts, so every bot is a different character. Brows and eyes always carry the state: relaxed and asleep, one brow up while thinking, set and focused while running, raised high when it needs you, happy when finished, worried on an error.</p>
+    <table id="clt"></table>
+    <p style="margin-top:18px">More combinations, and the island:</p>
+    <button class="b" id="remix">Mix new ones</button>
+    <div class="row"><div class="island" id="cli"></div><div class="zoo" id="clz"></div></div>
+  </section>
+</main>
+<script>
+  const STATES = [['idle', 'Idle'], ['think', 'Thinking'], ['run', 'Running'], ['wait', 'Needs approval'], ['done', 'Finished'], ['err', 'Error']];
+  const PAL = ['#FF7A4D', '#FF3D9A', '#3B82FF', '#4BD964', '#FFC83D', '#F4F1EA', '#B79CFF', '#2FE0B0', '#FF5E5E', '#9AE6FF'];
+  const mix = (h, k) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
+  const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  // ---------- pixel sprites ----------
+  const W = 10, H = 10;
+  const makeSprite = (seed, color) => {
+    const r = rng(seed), body = new Set(), key = (x, y) => x + ',' + y;
+    const top = 2 + Math.floor(r() * 2), bottom = 7;
+    for (let y = top; y <= bottom; y++) for (let c = 0; c < 5; c++) {
+      const core = c >= 2 && y > top && y < bottom, edge = c === 1 || y === top || y === bottom, rim = c === 0 && y > top + 1 && y < bottom;
+      if (core || (edge && r() < 0.72) || (rim && r() < 0.3)) { body.add(key(c, y)); body.add(key(9 - c, y)); }
+    }
+    for (let c = 2; c < 5; c++) for (let y = top + 1; y < bottom; y++) { body.add(key(c, y)); body.add(key(9 - c, y)); }
+    const extra = Math.floor(r() * 3); // 0 ears, 1 antenna, 2 none
+    const tops = [];
+    if (extra === 0) { const c = 1 + Math.floor(r() * 2); tops.push([c, top - 1], [9 - c, top - 1]); }
+    if (extra === 1) tops.push([4 + Math.floor(r() * 2), top - 1], [4 + Math.floor(r() * 2), top - 2]);
+    const ex = 2 + Math.floor(r() * 2), ey = top + 1 + Math.floor(r() * 2), tall = r() < 0.4;
+    const legs = r() < 0.5 ? [2, 7] : [3, 6];
+    return { color, body, tops, ex, ey, tall, legs, top };
+  };
+  const spriteFrame = (S, state, t) => {
+    const px = [], add = (x, y, c) => px.push([x, y, c]);
+    const c = S.color, dark = mix(c, 0.42), light = mix(c, 1.18);
+    let dy = 0;
+    if (state === 'idle') dy = t % 4 < 2 ? 0 : 0;
+    if (state === 'run') dy = t % 2;
+    if (state === 'wait') dy = [0, 0, -1, -2, -1, 0][t % 6];
+    if (state === 'done') dy = t % 4 === 1 ? -1 : 0;
+    if (state === 'err') dy = 1;
+    const cells = [...S.body].map((k) => k.split(',').map(Number));
+    const all = new Set(S.body); S.tops.forEach(([x, y]) => all.add(x + ',' + y));
+    // outline
+    const out = new Set();
+    all.forEach((k) => { const [x, y] = k.split(',').map(Number); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const n = (x + a) + ',' + (y + b); if (!all.has(n)) out.add(n); }); });
+    out.forEach((k) => { const [x, y] = k.split(',').map(Number); add(x, y + dy, dark); });
+    cells.forEach(([x, y]) => add(x, y + dy, (y === S.top || (x <= 3 && y === S.top + 1)) ? light : c));
+    S.tops.forEach(([x, y]) => add(x, y + dy, state === 'wait' && t % 2 ? light : c));
+    // legs: walk cycle when running, tucked when idle
+    const [l1, l2] = S.legs, ly = 8 + dy;
+    if (state !== 'idle') {
+      const step = state === 'run' ? t % 2 : 0;
+      add(l1 - (step ? 1 : 0), ly, dark); add(l2 + (step ? 0 : 1) - 1 + (step ? 1 : 0), ly, dark);
+    }
+    // eyes
+    const e = '#111', ex = S.ex, ey = S.ey + dy, xs = [ex, 9 - ex];
+    if (state === 'idle') xs.forEach((x) => add(x, ey + 1, e));
+    else if (state === 'done') xs.forEach((x) => { add(x - 1, ey + 1, e); add(x, ey, e); add(x + 1, ey + 1, e); });
+    else if (state === 'err') xs.forEach((x) => { add(x - 1, ey - 1 + 1, e); add(x + 1, ey - 1 + 1, e); add(x, ey + 1, e); add(x - 1, ey + 2, e); add(x + 1, ey + 2, e); });
+    else {
+      const blink = (t + S.ex * 3) % 14 === 0, shift = state === 'think' ? -1 : 0, look = state === 'run' ? (t % 4 < 2 ? 0 : 0) : 0;
+      xs.forEach((x) => { if (blink) add(x, ey + 1, e); else { add(x + look, ey + shift, e); if (S.tall || state === 'wait') add(x + look, ey + 1 + shift, e); } });
+    }
+    // little signs above: z when asleep, dots when thinking, ! when it needs you, sparkle when done
+    const sy = S.top - 2 + dy;
+    if (state === 'idle' && t % 4 < 3) { add(8, sy - (t % 4 === 2 ? 1 : 0), '#8e8e93'); }
+    if (state === 'think') [6, 7.5, 9].forEach((x, i) => { if (t % 4 > i) add(x, sy, '#f2f2f7'); });
+    if (state === 'wait' && t % 2 === 0) { add(9, sy - 1, '#FFD60A'); add(9, sy, '#FFD60A'); add(9, sy + 2, '#FFD60A'); }
+    if (state === 'done' && t % 2 === 0) { add(-1, sy + 1, '#FFD60A'); add(10, sy + 3, '#FFD60A'); }
+    return px;
+  };
+  const spriteSVG = (S, state, t) => `<svg class="sp" viewBox="-1.5 -1.5 13 13">${spriteFrame(S, state, t).map(([x, y, c]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`).join('')}</svg>`;
+
+  const SESS = [1, 2, 3, 4, 5, 6].map((n, i) => makeSprite(1000 + n * 7919, PAL[i]));
+  let ZOO = [];
+  const reroll = () => { ZOO = Array.from({ length: 16 }, (_, i) => makeSprite(Math.floor(Math.random() * 1e9), PAL[i % PAL.length])); };
+  reroll();
+  document.getElementById('reroll').onclick = reroll;
+  const ROWS = [[1, 'run', 'Handoff review'], [2, 'wait', 'web-app'], [3, 'done', 'docs-site'], [4, 'idle', 'infra'], [5, 'err', 'mobile-app'], [6, 'think', 'data-jobs']];
+  let tick = 0;
+  const frame = () => {
+    document.getElementById('spt').innerHTML = `<tr><th></th>${STATES.map(([, l]) => `<th>${l}</th>`).join('')}</tr>` +
+      SESS.map((S, i) => `<tr><td class="k"><b>Session ${i + 1}</b><span>seed ${1000 + (i + 1) * 7919}</span></td>${STATES.map(([s]) => `<td class="cell">${spriteSVG(S, s, tick)}</td>`).join('')}</tr>`).join('');
+    document.getElementById('spi').innerHTML = ROWS.map(([n, s, t]) => `<div class="r"><i>${n}</i>${spriteSVG(SESS[n - 1], s, tick)}<span>${t}</span></div>`).join('');
+    document.getElementById('zoo').innerHTML = ZOO.map((S, i) => `<div>${spriteSVG(S, STATES[i % 6][0], tick)}</div>`).join('');
+    tick++;
+  };
+  frame();
+  if (!location.search.includes('still')) setInterval(frame, 260);
+
+  // ---------- origami ----------
+  // each animal: list of [points, tone] where tone 0 is the lit side, 1 the shaded side, 2 a deep fold; flap marks a moving part; eyes
+  const ANIMALS = {
+    fox: { name: 'Fox', parts: [
+      ['3,7 9,9 12,21', 0], ['21,7 15,9 12,21', 1], ['9,9 15,9 12,21', 0.5], ['9.5,15.5 14.5,15.5 12,21', 2],
+      ['3,7 6,1 9,9', 1, 'flapL'], ['21,7 18,1 15,9', 0, 'flapR']], eyes: [[8.6, 11.6], [15.4, 11.6]] },
+    crane: { name: 'Crane', parts: [
+      ['1,5 11,14 7,16', 0, 'flapL'], ['23,5 13,14 17,16', 1, 'flapR'], ['7,16 17,16 12,21', 0.5], ['12,16 17,16 12,21', 1],
+      ['7,16 3,9 5,8 9,15', 2], ['17,16 21,12 22,13 18,17', 0]], eyes: [[4.6, 9.6]] },
+    frog: { name: 'Frog', parts: [
+      ['3,18 7,9 12,10 12,20', 0], ['21,18 17,9 12,10 12,20', 1], ['5,9 7,5 10,9', 0, 'flapL'], ['19,9 17,5 14,9', 1, 'flapR'],
+      ['3,18 1,21 7,20', 2], ['21,18 23,21 17,20', 2]], eyes: [[7.6, 8], [16.4, 8]] },
+    whale: { name: 'Whale', parts: [
+      ['2,13 9,7 15,9 12,18', 0], ['15,9 19,13 12,18', 1], ['2,13 12,18 5,17', 2], ['19,13 23,8 22,12', 0.5, 'flapR'], ['19,13 23,17 21,13.5', 1],
+      ['8,7 9,4 10,7', 0.5, 'flapL']], eyes: [[7, 12]] },
+    rabbit: { name: 'Rabbit', parts: [
+      ['5,12 12,10 12,21 6,19', 0], ['19,12 12,10 12,21 18,19', 1], ['7,11 6,1 10,10', 0, 'flapL'], ['17,11 18,1 14,10', 1, 'flapR'],
+      ['10,16 14,16 12,18.5', 2]], eyes: [[9.3, 13.6], [14.7, 13.6]] },
+    penguin: { name: 'Penguin', parts: [
+      ['12,2 5,20 12,22', 0], ['12,2 19,20 12,22', 1], ['12,7 8.5,19 12,21 15.5,19', 0.85], ['5,11 2,17 6,15', 1, 'flapL'], ['19,11 22,17 18,15', 0, 'flapR'],
+      ['10.6,9.4 13.4,9.4 12,11.4', 2]], eyes: [[10.2, 8], [13.8, 8]] },
+  };
+  const OG_COL = { fox: '#FF7A4D', crane: '#FF3D9A', frog: '#4BD964', whale: '#3B82FF', rabbit: '#F4F1EA', penguin: '#FFC83D' };
+  const tone = (c, t) => t === 0 ? mix(c, 1.08) : t === 0.5 ? mix(c, 0.92) : t === 0.85 ? mix(c, 1.25) : t === 1 ? mix(c, 0.74) : mix(c, 0.55);
+  const og = (name, state) => {
+    const A = ANIMALS[name], c = OG_COL[name];
+    const parts = A.parts.map(([pts, t, cls]) => `<polygon class="${cls || ''}" points="${pts}" fill="${tone(c, t)}" stroke="${tone(c, t)}" stroke-width=".25" stroke-linejoin="round"/>`).join('');
+    const eyes = A.eyes.map(([x, y]) => state === 'done' ? `<path d="M${x - 0.9} ${y + 0.3}q.9 -1.1 1.8 0" fill="none" stroke="#151515" stroke-width=".6" stroke-linecap="round"/>`
+      : state === 'idle' ? `<path d="M${x - 0.9} ${y}q.9 .8 1.8 0" fill="none" stroke="#151515" stroke-width=".6" stroke-linecap="round"/>`
+      : state === 'err' ? `<path d="M${x - 0.7} ${y - 0.7}l1.4 1.4M${x + 0.7} ${y - 0.7}l-1.4 1.4" stroke="#151515" stroke-width=".55" stroke-linecap="round"/>`
+      : `<circle cx="${x}" cy="${y}" r="${state === 'wait' ? 1.05 : 0.8}" fill="#151515"/><circle cx="${x - 0.3}" cy="${y - 0.3}" r=".28" fill="#fff"/>`).join('');
+    return `<svg class="og ${state}" viewBox="0 0 24 24" style="--d:${(-Math.random() * 3).toFixed(2)}s">
+      <ellipse cx="12" cy="22.6" rx="8" ry="1" fill="#000" fill-opacity=".5"/>
+      <g class="body">${parts}${eyes}
+        <path class="crease" d="M4 9l5 3-2 4 6 1M14 6l2 5 5-1M9 19l4-3 3 4" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".35"/></g>
+      <g class="spark" fill="#FFD60A"><path d="M20 2l.5 1.5L22 4l-1.5.5L20 6l-.5-1.5L18 4l1.5-.5z"/><path d="M3 4l.35 1L4.4 5.4l-1.05.35L3 6.8l-.35-1.05L1.6 5.4l1.05-.4z"/></g>
+      <g class="dots" fill="#f2f2f7"><circle cx="17" cy="2" r=".8"/><circle cx="19.5" cy="1.4" r=".8"/><circle cx="22" cy=".8" r=".8"/></g></svg>`;
+  };
+  const names = Object.keys(ANIMALS);
+  document.getElementById('ogt').innerHTML = `<tr><th></th>${STATES.map(([, l]) => `<th>${l}</th>`).join('')}</tr>` +
+    names.map((nm, i) => `<tr><td class="k"><b>Session ${i + 1}</b><span>${ANIMALS[nm].name}</span></td>${STATES.map(([s]) => `<td class="cell">${og(nm, s)}</td>`).join('')}</tr>`).join('');
+  document.getElementById('ogi').innerHTML = ROWS.map(([n, s, t]) => `<div class="r"><i>${n}</i>${og(names[n - 1], s)}<span>${t}</span></div>`).join('');
+
+  // ---------- clay ----------
+  // Every part is the same clay: lit from the top left, a soft highlight, a contact shadow under it,
+  // and the same lumpy edge (one filter over the whole creature). No strokes anywhere.
+  const HAIR = '#4a3426', INK = '#1b1a1d', WHITE = '#f6f3ec';
+  const clayKit = (id) => {
+    const defs = []; let n = 0;
+    const grad = (c) => { const g = `${id}c${n++}`; defs.push(`<radialGradient id="${g}" cx="34%" cy="28%" r="85%"><stop offset="0" stop-color="${mix(c, 1.2)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mix(c, 0.68)}"/></radialGradient>`); return `url(#${g})`; };
+    // a clay piece: shadow below, the shape, a highlight blob
+    const piece = (shape, c, hl = true) => `<g transform="translate(.25 .45)" fill="#000" fill-opacity=".22">${shape}</g><g fill="${grad(c)}">${shape}</g>` + (hl ? '' : '');
+    return { defs, grad, piece };
+  };
+  const cap = (x1, y1, x2, y2, w) => { // a clay roll between two points
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), a = Math.atan2(dy, dx) * 180 / Math.PI;
+    return `<rect x="${x1}" y="${y1 - w / 2}" width="${L}" height="${w}" rx="${w / 2}" transform="rotate(${a.toFixed(1)} ${x1} ${y1})"/>`;
+  };
+  const crescent = (x, y, w, up) => { // a curved clay roll, for closed or happy eyes
+    const t = 0.55, k = up ? -1 : 1;
+    return `<path d="M${x - w} ${y}q${w} ${k * w * 0.95} ${w * 2} 0q-.15 ${-k * t} ${-t * 0.6} ${-k * t * 0.5}q${-w + t * 0.6} ${k * w * 0.62} ${-w * 2 + t * 1.2} 0q-.45 ${k * t * 0.5} ${-t * 0.6} ${k * t * 0.5}z"/>`;
+  };
+  const PARTS = {
+    top: {
+      mohawk: (P) => P.piece(`<path d="M8.4 6.6q.2-3.4 1.2-5.2q.6 2 1.2 2.6q.4-2.8 1.2-3.8q.8 1 1.2 3.8q.6-.6 1.2-2.6q1 1.8 1.2 5.2z"/>`, HAIR),
+      beanie: (P) => P.piece(`<path d="M4.4 8.6q.6-7.6 7.6-7.6t7.6 7.6z"/>`, '#5b63a8') + P.piece(`<rect x="3.6" y="7.4" width="16.8" height="2.6" rx="1.3"/>`, '#454c8c') + P.piece(`<circle cx="12" cy="1.6" r="1.7"/>`, WHITE),
+      sprout: (P) => P.piece(cap(12, 5.6, 12.3, 2.6, 0.8), '#3f9a44') + P.piece(`<path d="M12.4 2.8q2.4-2.2 4.6-.4q-2.2 2.2-4.6.4z"/>`, '#5cc95f') + P.piece(`<path d="M12.2 3.4q-2.2-2.2-4.4-.6q2 2.2 4.4.6z"/>`, '#4fb653'),
+      tuft: (P) => P.piece(`<path d="M10.6 6q-.6-3.2 1.6-4.6q-.4 1.8.6 3q.6-1.8 2.4-2q-1.2 1.4-.8 3.6z"/>`, HAIR),
+      bowl: (P) => P.piece(`<path d="M4.4 10.6q-.6-7 7.6-7.2q8.2.2 7.6 7.2q-1.2-1.6-2.6-1.8q-.4 1-1.4 1q-.8-1.4-1.8-1.4q-.6 1-1.8 1q-1.2 0-1.8-1q-1 0-1.8 1.4q-1 0-1.4-1q-1.4.2-2.6 1.8z"/>`, HAIR),
+      antenna: (P) => P.piece(cap(12, 5.8, 12, 2.6, 0.7), '#8a8a92') + P.piece(`<circle cx="12" cy="2" r="1.5"/>`, '#FF3D9A'),
+      none: () => '',
+    },
+    nose: {
+      big: (P, c) => P.piece(`<ellipse cx="12" cy="14.6" rx="2.3" ry="1.9"/>`, mix(c, 0.9)),
+      button: (P, c) => P.piece(`<ellipse cx="12" cy="14.2" rx="1.05" ry=".85"/>`, mix(c, 0.8)),
+      long: (P, c) => P.piece(`<path d="M10.8 12.8q4.8.4 5 2.8q-.2 1-1.6.8q-2-.4-3.4-1.6z"/>`, mix(c, 0.92)),
+      snout: (P, c) => P.piece(`<ellipse cx="12" cy="14.8" rx="2.1" ry="1.55"/>`, mix(c, 1.08)) + `<g fill="${mix(c, 0.5)}"><ellipse cx="11.25" cy="14.85" rx=".33" ry=".5"/><ellipse cx="12.75" cy="14.85" rx=".33" ry=".5"/></g>`,
+      none: () => '',
+    },
+    ears: {
+      round: (P, c) => P.piece(`<circle cx="3.3" cy="11.6" r="2.2"/><circle cx="20.7" cy="11.6" r="2.2"/>`, mix(c, 0.92)),
+      pointy: (P, c) => P.piece(`<path d="M5 8.8q-2.4-2.2-2.8-4.8q2.8.4 4.8 2.6z"/><path d="M19 8.8q2.4-2.2 2.8-4.8q-2.8.4-4.8 2.6z"/>`, mix(c, 0.92)),
+      none: () => '',
+    },
+    extra: {
+      moustache: (P) => P.piece(`<path d="M12 16.6q-1.2-1-2.8-.6q-1.4.4-2.2-.4q.2 2.2 2.6 2q1.6-.2 2.4-.8q.8.6 2.4.8q2.4.2 2.6-2q-.8.8-2.2.4q-1.6-.4-2.8.6z"/>`, HAIR),
+      freckles: (P, c) => `<g fill="${mix(c, 0.66)}"><circle cx="7.2" cy="14.4" r=".38"/><circle cx="8.3" cy="15.2" r=".38"/><circle cx="6.5" cy="15.5" r=".38"/><circle cx="16.8" cy="14.4" r=".38"/><circle cx="15.7" cy="15.2" r=".38"/><circle cx="17.5" cy="15.5" r=".38"/></g>`,
+      glasses: (P) => P.piece(`<path fill-rule="evenodd" d="M6.2 11.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0zM7 11.6a2 2 0 1 1 4 0a2 2 0 1 1-4 0z"/><path fill-rule="evenodd" d="M12.2 11.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0zM13 11.6a2 2 0 1 1 4 0a2 2 0 1 1-4 0z"/>${cap(11.6, 11.3, 12.4, 11.3, 0.7)}`, '#2e2b33'),
+      bow: (P) => P.piece(`<path d="M12 18.6q-1.6-1.6-2.6-1q-.4 1 0 2q1 .6 2.6-1z"/><path d="M12 18.6q1.6-1.6 2.6-1q.4 1 0 2q-1 .6-2.6-1z"/><circle cx="12" cy="18.6" r=".7"/>`, '#FF4FA3'),
+      none: () => '',
+    },
+  };
+  // brows: [inner y offset, outer y offset] per side, from y 8.3
+  const BROW = { idle: [[0.4, 0.5], [0.4, 0.5]], think: [[0.5, 0.6], [-1.1, -0.5]], run: [[0.25, 0.35], [0.25, 0.35]], wait: [[-1.2, -0.8], [-1.2, -0.8]], done: [[-0.8, -0.3], [-0.8, -0.3]], err: [[-1, 0.6], [-1, 0.6]] };
+  const clayFace = (st, P) => {
+    const ex = [9, 15], ey = 11.6;
+    let eyes = '';
+    if (st === 'idle') eyes = P.piece(ex.map((x) => crescent(x, ey, 1.6, false)).join(''), INK);
+    else if (st === 'done') eyes = P.piece(ex.map((x) => crescent(x, ey + 0.7, 1.6, true)).join(''), INK);
+    else {
+      const [px, py] = { think: [0.6, -0.7], run: [-0.35, 0.75], wait: [0, 0], err: [0, 0.7] }[st];
+      const r = st === 'wait' ? 2.35 : 2.05, pr = st === 'wait' ? 0.95 : 1.05;
+      eyes = `<g class="lids">${P.piece(ex.map((x) => `<circle cx="${x}" cy="${ey}" r="${r}"/>`).join(''), WHITE)}${P.piece(ex.map((x) => `<circle cx="${x + px}" cy="${ey + py}" r="${pr}"/>`).join(''), INK)}${ex.map((x) => `<circle cx="${x + px - 0.35}" cy="${ey + py - 0.38}" r=".3" fill="#fff" fill-opacity=".9"/>`).join('')}</g>`;
+    }
+    const [L, R] = BROW[st], by = 8.3;
+    const brows = P.piece(cap(7.3, by + L[1], 10.5, by + L[0], 1.05) + cap(13.5, by + R[0], 16.7, by + R[1], 1.05), HAIR);
+    const cheeks = st === 'done' ? `<ellipse cx="6.4" cy="14.6" rx="1.4" ry=".7" fill="#FF5C8A" fill-opacity=".5"/><ellipse cx="17.6" cy="14.6" rx="1.4" ry=".7" fill="#FF5C8A" fill-opacity=".5"/>` : '';
+    return { eyes, brows, cheeks };
+  };
+  let cuid = 0;
+  const clay = (K, st) => {
+    const c = K.color, id = 'cl' + cuid++, r = rng(K.seed), P = clayKit(id);
+    let d = '';
+    const ph = r() * 6; for (let i = 0; i <= 48; i++) { const a = (i / 48) * Math.PI * 2, w = 1 + 0.035 * Math.sin(a * 3 + ph) + 0.022 * Math.sin(a * 5 + K.seed); d += (i ? 'L' : 'M') + (12 + Math.cos(a) * 8.6 * w).toFixed(2) + ' ' + (13.6 + Math.sin(a) * 8.2 * w).toFixed(2); }
+    const f = clayFace(st, P);
+    const ears = PARTS.ears[K.ears](P, c), head = `<path d="${d}Z" fill="${P.grad(c)}"/>`, top = PARTS.top[K.top](P, c);
+    const glasses = K.extra === 'glasses';
+    const body = `${ears}${head}${f.cheeks}${f.eyes}${glasses ? PARTS.extra.glasses(P, c) : ''}${f.brows}${PARTS.nose[K.nose](P, c)}${glasses ? '' : PARTS.extra[K.extra](P, c)}${top}`;
+    return `<svg class="cl ${st}" viewBox="0 0 24 24" style="--d:${(-Math.random() * 3).toFixed(2)}s;--b:${(3.8 + Math.random() * 2.6).toFixed(2)}s">
+      <defs>${P.defs.join('')}<filter id="${id}t" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="1" seed="${K.seed % 97}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".7"/></filter></defs>
+      <ellipse cx="12" cy="22.6" rx="7.6" ry="1" fill="#000" fill-opacity=".5"/>
+      <g class="body">${body}</g></svg>`;
+  };
+  const CLAY = [
+    { color: '#FF7A4D', top: 'mohawk', nose: 'big', ears: 'none', extra: 'none', seed: 11 },
+    { color: '#FF3D9A', top: 'beanie', nose: 'button', ears: 'none', extra: 'freckles', seed: 23 },
+    { color: '#3B82FF', top: 'sprout', nose: 'long', ears: 'round', extra: 'none', seed: 37 },
+    { color: '#4BD964', top: 'tuft', nose: 'big', ears: 'pointy', extra: 'moustache', seed: 41 },
+    { color: '#FFC83D', top: 'bowl', nose: 'snout', ears: 'none', extra: 'bow', seed: 53 },
+    { color: '#F4F1EA', top: 'antenna', nose: 'button', ears: 'round', extra: 'glasses', seed: 67 },
+  ];
+  const pick = (o, r) => { const k = Object.keys(o); return k[Math.floor(r() * k.length)]; };
+  const remix = () => {
+    document.getElementById('clz').innerHTML = Array.from({ length: 16 }, (_, i) => {
+      const r = rng(Math.floor(Math.random() * 1e9));
+      const K = { color: PAL[i % PAL.length], top: pick(PARTS.top, r), nose: pick(PARTS.nose, r), ears: pick(PARTS.ears, r), extra: pick(PARTS.extra, r), seed: Math.floor(r() * 1000) };
+      return `<div>${clay(K, STATES[i % 6][0])}</div>`;
+    }).join('');
+  };
+  document.getElementById('clt').innerHTML = `<tr><th></th>${STATES.map(([, l]) => `<th>${l}</th>`).join('')}</tr>` +
+    CLAY.map((K, i) => `<tr><td class="k"><b>Session ${i + 1}</b><span>${K.top}, ${K.nose} nose</span></td>${STATES.map(([s]) => `<td class="cell">${clay(K, s)}</td>`).join('')}</tr>`).join('');
+  document.getElementById('cli').innerHTML = ROWS.map(([n, s, t]) => `<div class="r"><i>${n}</i>${clay(CLAY[n - 1], s)}<span>${t}</span></div>`).join('');
+  document.getElementById('remix').onclick = remix;
+  remix();
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ A free iPhone deck for coding agents, with a tray agent on the Windows PC.
 
 - `apps/mobile`: the phone app (Expo SDK 58, React Native, TypeScript).
 - `apps/agent`: the PC side (Node, TypeScript): the phone link, the hooks, the session list. Saved replies live in `~/.deck/replies.json` until the tray window exists.
-- The deck runs on the PC link; `SOURCE` in `apps/mobile/src/island/source.ts` switches it to the demo sessions for design work (or `?demo` on the web).
+- The deck runs on the PC link; `SOURCE` in `apps/mobile/src/island/source.ts` switches it to the demo sessions for design work (or `?demo` on the web; `?fakevoice` gives Redirect a stand-in recogniser there).
 - `packages/protocol`: types shared by both.
 - `design/mockups`: the design boards and their generators. The visual target for the app.
 - `spike/console-typing`: test scripts for the effort wheel's route. They type into real sessions; read the README before running anything.
