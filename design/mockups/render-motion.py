@@ -65,6 +65,14 @@ with sync_playwright() as pw:
         p = browser.new_page(viewport={'width': W, 'height': H}, device_scale_factor=2)
         p.goto(f'{BASE}?scene={scene}')
         p.wait_for_timeout(2500)
+        if name == 'pair':
+            # The camera box is black on black on the web (no camera): tint it so its corners show in the still.
+            print('pair box radii', p.evaluate('''() => [...document.querySelectorAll('div')]
+                .filter((d) => getComputedStyle(d).backgroundColor === 'rgb(0, 0, 0)' && getComputedStyle(d).borderBottomLeftRadius !== '0px'
+                    && d.getBoundingClientRect().top > 100 && d.getBoundingClientRect().width < 260)
+                .map((d) => { const c = getComputedStyle(d); d.style.backgroundColor = '#3A3A3C';
+                    return [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomLeftRadius, c.borderBottomRightRadius]; })'''))
+            p.wait_for_timeout(200)
         p.screenshot(path=f'{out}/{name}.png')
         p.close()
     browser.close()
