@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { drawClay, drawZ, shadowWidth, zAnchor, type Character, type ClayState } from './clay';
+import { drawBot, drawZ, shadowWidth, zAnchor, type BotState as ClayState, type Character } from './bots';
 import type { Session } from './demo';
 import type { Tone } from './store';
 
 /**
- * A session's bot (A-11): a clay character, drawn by clay.ts from the design source design/brand/clay.js.
+ * A session's bot (A-11): a clay character, drawn by clay.ts from the design source design/brand/clay.js,
+ * or a flat one from flat.ts when bots.ts says so.
  * Its character says which session it is; its eyes, lids and brow ridges say the state.
  *
  * Kept cheap on purpose (the user, 2026-12-03: not a CPU-heavy accessory app). Each bot's few frames (its face,
@@ -50,9 +51,9 @@ export function Pip({ mood, size, still, character, born = 0 }: { mood: Mood; si
   const st = STATE[mood];
   const open = st !== 'idle' && st !== 'done';
   // the frames, drawn once for this character and state
-  const face = useMemo(() => drawClay(character, st), [character, st]);
-  const blinkFace = useMemo(() => (open ? drawClay(character, st, { blink: true }) : null), [character, st, open]);
-  const neutralFace = useMemo(() => (st === 'think' ? drawClay(character, st, { neutral: true }) : null), [character, st]);
+  const face = useMemo(() => drawBot(character, st), [character, st]);
+  const blinkFace = useMemo(() => (open ? drawBot(character, st, { blink: true }) : null), [character, st, open]);
+  const neutralFace = useMemo(() => (st === 'think' ? drawBot(character, st, { neutral: true }) : null), [character, st]);
 
   const t = useRef(new Animated.Value(0)).current; // the state's loop, 0 to 1
   const blink = useRef(new Animated.Value(0)).current; // 1 while the lids are shut
