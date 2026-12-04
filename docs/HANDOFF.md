@@ -662,7 +662,7 @@ Every gap between the app and brief 37, the open tasks above and what the owner 
 - [ ] #16 Start a session from an empty number key (A-2, Spawn1 to Spawn3)
 - [ ] #20 Revoke a paired phone on the PC (C-3)
 
-**Needs the owner first:**
+**Needs the owner first (label `needs-owner`: #19, #21, #25, #26, #28, #29, #30):**
 - [ ] #19 Live Activity updates in the background (T18, K-12; needs an APNs key from the Apple Developer account)
 
 **Later:**
@@ -671,7 +671,7 @@ Every gap between the app and brief 37, the open tasks above and what the owner 
 - [ ] #23 Pair more than one PC
 - [ ] #26 Run the PC side in the cloud, "cloud pips" (needs a brief change: N-1, N-3)
 - [ ] #27 Explore a silver slab look
-- [ ] #29 Decide portrait (P-1, open decision 1)
+- [ ] #29 Portrait mode (spec in `docs/portrait.md`; 7 open questions for the owner first)
 - [ ] #30 Before the repo goes public: licence and history cleanup
 
 ## Open decisions
