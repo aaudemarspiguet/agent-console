@@ -584,7 +584,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minHeight: 0,
     borderRadius: BOX.r,
-    borderCurve: 'continuous',
     backgroundColor: BOX_BG,
     overflow: 'hidden',
   },
@@ -678,7 +677,6 @@ const styles = StyleSheet.create({
     paddingVertical: OPTION.py,
     paddingHorizontal: OPTION.px,
     borderRadius: OPTION.r,
-    borderCurve: 'continuous',
   },
   levelOn: {
     backgroundColor: 'rgba(255,255,255,0.14)',

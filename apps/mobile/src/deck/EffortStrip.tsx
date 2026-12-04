@@ -88,7 +88,6 @@ export function EffortStrip({ box, active, level, levels, onTurn, onStop }: Prop
 const styles = StyleSheet.create({
   strip: {
     position: 'absolute',
-    borderCurve: 'continuous',
   },
   on: {
     backgroundColor: 'rgba(255,255,255,0.06)',

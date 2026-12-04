@@ -43,7 +43,7 @@ function Crop({ source, from, at, flip, radius, tint, opacity }: {
   return (
     <Animated.View
       pointerEvents="none"
-      style={{ position: 'absolute', left: at.x, top: at.y, width: from.w, height: from.h, borderRadius: radius, borderCurve: 'continuous', overflow: 'hidden', opacity }}
+      style={{ position: 'absolute', left: at.x, top: at.y, width: from.w, height: from.h, borderRadius: radius, overflow: 'hidden', opacity }}
     >
       <View style={[StyleSheet.absoluteFill, flip && styles.flip]}>
         <Image
@@ -159,13 +159,11 @@ const styles = StyleSheet.create({
   floor: {
     position: 'absolute',
     borderRadius: CAP_R,
-    borderCurve: 'continuous',
     backgroundColor: T.color.plate.wellFloor,
   },
   cover: {
     position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
     borderRadius: CAP_R,
-    borderCurve: 'continuous',
   },
   primaryUnlit: {
     backgroundColor: 'rgba(6,10,20,0.5)',
