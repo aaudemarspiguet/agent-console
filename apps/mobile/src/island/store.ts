@@ -426,7 +426,7 @@ class IslandStore {
       }
       return { kind: 'follow', session: s.selected };
     }
-    return { tone: 'neutral', glyph: 'mic', title: 'Pick a session first', sub: 'Press a number, then hold redirect to queue a follow-up.' };
+    return { tone: 'neutral', glyph: 'mic', title: 'No session selected', sub: 'Nothing was sent.' };
   }
 
   redirectDown = () => {
@@ -434,7 +434,7 @@ class IslandStore {
     if (s.view === 'pair') return this.nudge();
     if (s.talk) return;
     const target = this.replyTarget();
-    if (!('kind' in target)) return this.flash(target, target.title === 'Pick a session first' ? 2500 : 3000);
+    if (!('kind' in target)) return this.flash(target, target.title === 'No session selected' ? 2500 : 3000);
     s.transcript = null;
     const talk: NonNullable<IslandState['talk']> = { target, text: '', startedAt: Date.now(), ending: false };
     if (LIVE) {
@@ -516,10 +516,10 @@ class IslandStore {
   private speechProblem(problem: SpeechProblem) {
     const cards: Record<SpeechProblem, [string, string]> = {
       unavailable: ['Voice works on the phone', 'Use a saved reply here.'],
-      asking: ['Allow the microphone', 'Then hold redirect again to talk.'],
+      asking: ['Asking for the microphone', 'Nothing was recorded.'],
       notAllowed: ['Pipdeck cannot listen', 'Turn on Microphone and Speech Recognition for Pipdeck in Settings.'],
       noOnDevice: ['No on-device speech', 'This iPhone cannot turn English speech into text on the device.'],
-      noSpeech: ["Didn't catch that", 'Hold redirect, speak, then let go.'],
+      noSpeech: ["Didn't catch that", 'No speech was heard.'],
       interrupted: ['Listening stopped', 'Something else took the microphone.'],
       failed: ['Listening failed', 'Try again, or use a saved reply.'],
     };
@@ -532,7 +532,7 @@ class IslandStore {
     const s = this.s;
     if (s.talk) return;
     const target = this.replyTarget();
-    if (!('kind' in target)) return this.flash(target, target.title === 'Pick a session first' ? 2500 : 3000);
+    if (!('kind' in target)) return this.flash(target, target.title === 'No session selected' ? 2500 : 3000);
     s.transcript = { target, text: s.replies[id], saved: true };
     this.show('transcript');
   }
