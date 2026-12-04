@@ -1,0 +1,212 @@
+{
+  "Plates/narrow.png": {
+    "id": "a3c214a6db216ea2d888ecdab858fd16",
+    "size": 233351,
+    "type": "image/png"
+  },
+  "Plates/narrow-lit.png": {
+    "id": "d26f933c271572e95f92ee2ab9475c68",
+    "size": 326595,
+    "type": "image/png"
+  },
+  "Plates/wide.png": {
+    "id": "dfd332f8877da6377d4118495105c023",
+    "size": 232067,
+    "type": "image/png"
+  },
+  "Plates/wide-lit.png": {
+    "id": "6e555fe13489ecab9f26793a23400609",
+    "size": 313200,
+    "type": "image/png"
+  },
+  "Plates/half.png": {
+    "id": "141241961d5eed63e863fa05a88e77e6",
+    "size": 279796,
+    "type": "image/png"
+  },
+  "Plates/half-lit.png": {
+    "id": "f0321ed3c6f584f5d29f3100cf612624",
+    "size": 363164,
+    "type": "image/png"
+  },
+  "Bots/bot1-idle.svg": {
+    "id": "6d4f0c9baa6671a47c4de148bb086bbf",
+    "size": 25142,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot1-think.svg": {
+    "id": "ae8bebbbb04056bd1300db2ee8441e66",
+    "size": 24642,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot1-run.svg": {
+    "id": "1b7a9130824d354fd973571504e9d871",
+    "size": 25223,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot1-wait.svg": {
+    "id": "498f8b6ec182675baf9ad3a4cc5141f7",
+    "size": 23738,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot1-done.svg": {
+    "id": "fdc9ec4f3c1ddb54f1bdd8a6496a21e6",
+    "size": 23401,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot1-err.svg": {
+    "id": "025a38ddf0047b545fb40b7c79bebc6a",
+    "size": 25269,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot2-idle.svg": {
+    "id": "16da36671ca3f02e0c774c52fa021c8f",
+    "size": 27054,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot2-think.svg": {
+    "id": "28401e3bd1da6fa985e4cc42a042765d",
+    "size": 26518,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot2-run.svg": {
+    "id": "5ffd4dc31d013bfe7391fd52a83d0f18",
+    "size": 27141,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot2-wait.svg": {
+    "id": "3bdc02a82c2101d2bcdb8e1eb8139994",
+    "size": 25654,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot2-done.svg": {
+    "id": "e6f8c354e8a40e7f8ad4e0ecf51a78ce",
+    "size": 25291,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot2-err.svg": {
+    "id": "7c38dc04839a79b1a4901d709eac5602",
+    "size": 27125,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot3-idle.svg": {
+    "id": "398a8faaf0ec4d5e04699936ad7b090e",
+    "size": 27687,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot3-think.svg": {
+    "id": "f6d1ab3e85d0264f8389a24a9801ab77",
+    "size": 27194,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot3-run.svg": {
+    "id": "22c16ddd37dd5f31e8553352a69073de",
+    "size": 27769,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot3-wait.svg": {
+    "id": "938ead7f45f4c1915b99dcee7bbecf47",
+    "size": 26327,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot3-done.svg": {
+    "id": "cd511512f608ad8d139901bf062f33a1",
+    "size": 25927,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot3-err.svg": {
+    "id": "e429c7209feb02e92e68248c36d2a5e0",
+    "size": 27810,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot4-idle.svg": {
+    "id": "856acb700818abc2ff8239a19e9c0e0c",
+    "size": 25815,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot4-think.svg": {
+    "id": "583b66d4a68344db6f7e024cbe7b0cbe",
+    "size": 25297,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot4-run.svg": {
+    "id": "3cf9e0d647a222f2499a7aaf4341afa0",
+    "size": 25872,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot4-wait.svg": {
+    "id": "fa9632b23a8c9b1fad371a98aba8efa2",
+    "size": 24392,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot4-done.svg": {
+    "id": "649e620ca68c6805377462b23b07864e",
+    "size": 24014,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot4-err.svg": {
+    "id": "3edca9be68ff6a1c17aa34f4ccd56b20",
+    "size": 25866,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot5-idle.svg": {
+    "id": "de38b096f75affe6011f666a2d5dbc61",
+    "size": 25428,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot5-think.svg": {
+    "id": "9c856cb880180a7cc1dc044544fd055a",
+    "size": 24912,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot5-run.svg": {
+    "id": "02cbbfa9c4319b3619b3835af52d3bbe",
+    "size": 25475,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot5-wait.svg": {
+    "id": "04d9f43d9ef67d390aeca7968bf18993",
+    "size": 24021,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot5-done.svg": {
+    "id": "4f1a86e82594a82c226b271a22432ca9",
+    "size": 23629,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot5-err.svg": {
+    "id": "df9ac213571a81b02b3d5618ce9fc752",
+    "size": 25478,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot6-idle.svg": {
+    "id": "3533c115cb578699c8d0f8a3e593cdc9",
+    "size": 32402,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot6-think.svg": {
+    "id": "ac97a28e095a0122cfb5daa217be43ef",
+    "size": 31878,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot6-run.svg": {
+    "id": "b849b44713923385311b1ff60580dbd6",
+    "size": 32492,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot6-wait.svg": {
+    "id": "b68d349d6ed3196ceae564b436614f4d",
+    "size": 31042,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot6-done.svg": {
+    "id": "f930327861b4a1405ed9f99a193ab799",
+    "size": 30648,
+    "type": "image/svg+xml"
+  },
+  "Bots/bot6-err.svg": {
+    "id": "b20b4f33254e614439396b586edb1ec6",
+    "size": 32456,
+    "type": "image/svg+xml"
+  }
+}

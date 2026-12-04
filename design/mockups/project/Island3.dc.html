@@ -8,163 +8,153 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Allo";src:url(fonts/AlloVariable.woff2) format("woff2");font-weight:100 900}
 body{margin:0}
 button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.plate{background-color:#232326;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),linear-gradient(180deg,#2C2C30,#19191B)}
-.well{position:relative;display:flex;padding:3px 3px 6px;border-radius:13px;background:#040405;box-shadow:inset 0 2px 4px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.10)}
-.ring{outline:2px solid rgba(255,255,255,.92);outline-offset:2px}
-.glow{position:absolute;left:20%;right:20%;top:32%;bottom:16%;border-radius:50%;filter:blur(14px);opacity:.8}
-.key{position:relative;flex:1 1 0;min-width:0;padding:0;border-radius:10px;color:#fff;border:1px solid rgba(255,255,255,.15);background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -5px 9px rgba(0,0,0,.2),0 3px 0 #1A1A1D,0 5px 8px rgba(0,0,0,.6);transition:transform .06s ease-out,box-shadow .06s ease-out;display:flex;align-items:center;justify-content:center}
-.key.solid{border-color:rgba(255,255,255,.05);background:linear-gradient(180deg,#2D2D30,#29292C);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 0 #111113,0 5px 8px rgba(0,0,0,.6)}
-.key:active,.key.down{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -3px 6px rgba(0,0,0,.3),0 1px 0 #1A1A1D,0 1px 3px rgba(0,0,0,.6)}
-.key.tint{border-color:rgba(255,255,255,.08);background:linear-gradient(180deg,#1A88F7,#1480EE);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 0 #0A4FA3,0 5px 8px rgba(0,0,0,.6)}
-.key.solid:active,.key.solid.down{background:linear-gradient(180deg,#2A2A2D,#27272A);box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 1px 0 #111113,0 1px 3px rgba(0,0,0,.6)}
-.key.tint:active,.key.tint.down{background:linear-gradient(180deg,#1683F0,#127BE6);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 #0A4FA3,0 1px 3px rgba(0,0,0,.6)}
-.key.off{color:rgba(255,255,255,.3)}
-.key.tint.off{border-color:rgba(255,255,255,.05);color:rgba(255,255,255,.42);background:linear-gradient(180deg,#1F4573,#1B3F69);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 0 #0C2748,0 5px 8px rgba(0,0,0,.6)}
-.num{font-size:24px;line-height:29px;font-weight:400;letter-spacing:.2px}
-.leg{position:absolute;bottom:9px;font-size:13px;line-height:16px;font-weight:500;letter-spacing:-.08px;text-align:left}
-.leg.l{left:11px}
-.leg.r{right:11px;text-align:right}
-.alt{position:absolute;top:9px;right:11px;font-size:11px;line-height:13px;font-weight:400;letter-spacing:.06px;opacity:.55}
-.gl{position:absolute;top:9px;width:15px;height:15px;opacity:.85}.gl.l{left:10px}.gl.r{right:10px}
-.dot{position:absolute;top:10px;left:11px;width:6px;height:6px;border-radius:50%}
-.bezel{background:linear-gradient(180deg,#0C0C0D,#050506);box-shadow:inset 0 2px 6px rgba(0,0,0,1),0 1px 0 rgba(255,255,255,.12)}
-.silk{font-size:10px;line-height:12px;font-weight:500;letter-spacing:1.1px;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.screw{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6A6A70,#2A2A2D 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12);position:relative}
-.screw::after{content:"";position:absolute;left:2px;right:2px;top:5.5px;height:1px;background:rgba(0,0,0,.75);transform:rotate(35deg)}
-.led{width:8px;height:8px;border-radius:50%;outline:2px solid #050506}
-.row{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px;border-radius:12px}
-.n{width:10px;font-size:13px;line-height:18px;color:rgba(235,235,245,.6)}
-.nm{font-size:15px;line-height:20px;font-weight:500;letter-spacing:-.23px}
-.st{font-size:12px;line-height:16px;color:rgba(235,235,245,.6)}
-.foot{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:rgba(235,235,245,.6)}
-.pd{width:6px;height:6px;border-radius:50%;background:rgba(235,235,245,.3)}
-@media (prefers-reduced-transparency: reduce){.key{background:#2C2C2E;-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-reduced-motion: reduce){.key{transition:none}}
-.isl{position:absolute;z-index:4;left:14px;background:#000;overflow:hidden;box-sizing:border-box}
-.isl.shut{width:37px;border-radius:18.5px;box-shadow:0 0 0 1px rgba(255,255,255,.035);display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-.pe{display:flex;align-items:center;justify-content:center}
-.isl.open{width:320px;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 18px 44px rgba(0,0,0,.6)}
-.isl.open.narrow{width:240px}
-.xv.narrow{padding-right:14px}.narrow .row{gap:8px;padding:0 4px}.narrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.narrow .row img{width:24px!important;height:24px!important}
-.cam{position:absolute;z-index:6;left:25px;top:194px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#33405F 0,#0D111B 55%,#000 75%);box-shadow:0 0 0 2px #050506}
-.tap{position:absolute;z-index:7;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(255,255,255,.2)}
-.cnum{font-size:15px;line-height:18px;font-weight:600}
-.xv{box-sizing:border-box;height:100%;padding:16px 16px 14px 54px;display:flex;flex-direction:column}
-.xs{box-sizing:border-box;height:100%;padding:0 18px 0 56px;display:flex;align-items:center;gap:12px}
-.xh{display:flex;align-items:center;gap:10px}
+.dev{position:relative;width:874px;height:402px;overflow:hidden;color:#fff;font-family:"Allo",-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;background-color:#18191d;background-size:874px 402px}
+.pl-narrow{background-image:url(plate/narrow.png)}.pl-wide{background-image:url(plate/wide.png)}.pl-layout{background-image:url(plate/layout.png)}.pl-pair{background-image:url(plate/pair.png)}
+.over{position:absolute;z-index:2;padding:0;border:0;background:transparent;color:rgba(214,214,220,0.74);text-shadow:0 -1px 0 rgba(0,0,0,0.95),0 -1px 2px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,0.17);border-radius:10px}
+.over.glass{color:rgba(255,255,255,0.90);text-shadow:0 -1px 0 rgba(0,0,0,.45),0 1px 1px rgba(255,255,255,.18)}
+.over.primary{color:rgba(255,255,255,0.90);text-shadow:0 -1px 0 rgba(0,30,80,.55),0 1px 0 rgba(255,255,255,.22)}
+.over.off{color:rgba(232,232,237,0.38)}
+.over.primary.off{background:rgba(6,10,20,.5)}
+.over.down{background:rgba(0,0,0,.28)}
+.over .num{position:absolute;inset:0;display:grid;place-items:center;font-size:25px;font-weight:500;letter-spacing:.2px}
+.over .dot{position:absolute;top:16px;left:16px;width:6px;height:6px;border-radius:3px;background:#48484A;text-shadow:none}
+.over .lg{position:absolute;bottom:10px;left:13.45px;font-size:15px;line-height:18px;font-weight:600;letter-spacing:0.01em;text-align:left}
+.over .lg.r{left:auto;right:13.45px;text-align:right}
+.over .gl{position:absolute;top:10px;left:10px;opacity:0.85}.over .gl.r{left:auto;right:10px}
+.over .hint{position:absolute;top:11.02px;right:13.45px;font-size:11px;line-height:13px;font-weight:400;opacity:0.55}
+.lit{position:absolute;z-index:1;pointer-events:none;background-size:874px 402px;background-repeat:no-repeat}.pl-narrow .lit{background-image:url(plate/narrow-lit.png)}.pl-wide .lit,.pl-layout .lit{background-image:url(plate/wide-lit.png)}
+.ring{position:absolute;z-index:3;border-radius:13px;outline:2px solid rgba(255,255,255,.92);outline-offset:1px;pointer-events:none}
+.strip{position:absolute;z-index:2;border-radius:11px;pointer-events:none}
+.strip.on{box-shadow:0 0 12px rgba(255,255,255,.45),inset 0 0 8px rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+.strip.turn{box-shadow:0 0 14px rgba(255,255,255,.55),inset 0 0 8px rgba(255,255,255,.4);outline:2px solid rgba(255,255,255,.92);outline-offset:3px}
+.isl{position:absolute;z-index:4;left:14px;background:#000;overflow:hidden;box-sizing:border-box;color:#FFFFFF}
+.isl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.02) 26%,transparent 42%);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.05),inset 0 1.5px 0 rgba(255,255,255,.06),inset 0 10px 22px rgba(0,0,0,.55)}
+.cam{position:absolute;z-index:6;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1b2030,#050507 70%)}
+.xv{position:relative;z-index:1;box-sizing:border-box;height:100%;padding:22px 20px 18px 44px;display:flex;flex-direction:column}
+.xv.list{padding:16px 12px 18px 40px}.xv.list .row{padding:0 4px}
+.xs{position:relative;z-index:1;box-sizing:border-box;height:100%;padding:0 20px 0 44px;display:flex;align-items:center;gap:12px}
+.row{display:flex;align-items:center;gap:9px;height:46px;padding:0 8px;border-radius:14px;flex:none}
+.row .n,.xh .n{width:9px;flex:none;font-size:13px;line-height:18px;color:rgba(235,235,245,0.50)}
+.row .t{flex:1 1 0;min-width:0;font-size:15px;line-height:20px;font-weight:550;letter-spacing:-0.23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.empty .t{color:rgba(235,235,245,.3);font-weight:500}.row.asleep .t{color:rgba(235,235,245,0.60);font-weight:500}
+.bot{flex:none;display:block}
+.xh{display:flex;align-items:center;gap:10px;flex:none}
 .xt{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-.big{font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.43px}
-.xsub{padding:12px 4px 8px;font-size:13px;line-height:18px;letter-spacing:-.08px;color:rgba(235,235,245,.6);display:flex;align-items:center;gap:6px}
-.box{flex-grow:1;min-height:0;box-sizing:border-box;padding:12px;border-radius:12px;background:#1C1C1E}
-.code{font-family:ui-monospace,'SF Mono',Menlo,'Cascadia Code',Consolas,monospace;font-size:13px;line-height:20px;overflow-wrap:anywhere}
-.say{font-size:17px;line-height:23px;letter-spacing:-.43px}
+.big{font-size:17px;line-height:22px;font-weight:600;letter-spacing:-0.43px}
+.xh .big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;line-height:18px;font-weight:400;letter-spacing:-0.08px;color:rgba(235,235,245,0.60)}
+.xsub{padding:12px 4px 8px;font-size:13px;line-height:18px;font-weight:400;letter-spacing:-0.08px;color:rgba(235,235,245,0.60);display:flex;align-items:center;gap:6px}
+.bx{flex-grow:1;min-height:0;box-sizing:border-box;padding:8.5px 13.71px 8.5px 13.71px;border-radius:12px;background:#1C1C1E;overflow:hidden}.bx.code{padding:6.5px 11.69px 6.5px 11.69px}.bx.body{padding:6.5px 11.69px 6.5px 11.69px;font-family:Menlo, ui-monospace, 'SF Mono', monospace;font-size:13px;line-height:20px;font-weight:400;overflow-wrap:anywhere;display:flex;flex-direction:column}
+.bx.body .said{flex:1 1 0;min-height:0;overflow:hidden}
+.bx.body .calls{flex:none;display:flex;flex-direction:column;margin-top:6.5px;padding-top:6.5px;border-top:1px solid rgba(84,84,88,.65);color:rgba(235,235,245,0.60)}.bx.body .now{color:#FFFFFF}
+.field{display:flex;align-items:center;gap:8px;padding:7.5px 7.5px 7.5px 7.5px;border-radius:12px;background:#1C1C1E;flex:none}.field>span{flex-grow:1;font-size:15px;line-height:20px;font-weight:550;letter-spacing:-0.23px}
+.code{font-family:Menlo, ui-monospace, 'SF Mono', monospace;font-size:13px;line-height:20px;font-weight:400;overflow-wrap:anywhere}
+.say{font-size:17px;line-height:23px;font-weight:400;letter-spacing:-0.43px}
+.foot{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:400;color:rgba(235,235,245,0.60);flex:none}
+.pd{width:6px;height:6px;border-radius:50%;background:rgba(235,235,245,.3)}
+.dots{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;display:flex;gap:5px}
+.lvl{display:flex;align-items:center;padding:7.5px 11.95px 7.5px 11.95px;border-radius:14px;font-size:15px;line-height:20px;font-weight:550;letter-spacing:-0.23px;flex:none}.lvl.on{background:rgba(255,255,255,.14)}.lvl.dim{color:rgba(235,235,245,0.60)}.lvl .tag{margin-left:auto;font-size:12px;line-height:16px;font-weight:400;color:rgba(235,235,245,0.60)}
+.opt.ic{padding:7.5px 7.5px 7.5px 7.5px}
 .bdg{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
-.lay p{margin:0;padding:0 4px 9px;font-size:13px;line-height:18px;letter-spacing:-.08px}
-.cap{height:36px;padding:0 16px;border-radius:18px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);color:#fff;font-size:15px;line-height:20px;font-weight:500;letter-spacing:-.23px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.lay p{margin:0;padding:0 4px 9px;font-size:13px;line-height:18px;font-weight:400;letter-spacing:-0.08px}
+.cap{box-sizing:border-box;height:35px;padding:6.5px 10.95px 6.5px 10.95px;border-radius:17.5px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:15px;line-height:20px;font-weight:500;letter-spacing:-0.23px;flex:none}
 .cap.blue{background:#0A84FF;border-color:rgba(255,255,255,.28);font-weight:600}
-.bd{position:absolute;z-index:2;top:-7px;left:-7px;width:22px;height:22px;padding:0;border-radius:50%;background:#8E8E93;border:1px solid rgba(255,255,255,.3);box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.bd{position:absolute;z-index:5;width:22px;height:22px;padding:0;border-radius:50%;background:#8E8E93;border:1px solid rgba(255,255,255,.3);box-shadow:0 2px 5px rgba(0,0,0,.5)}
 .bd::after{content:"";position:absolute;left:5px;right:5px;top:9px;height:2px;border-radius:1px;background:#fff}
-.grp{position:absolute;z-index:1;left:-5px;right:-5px;bottom:-5px;height:calc((100% - 27px) / 4 + 10px);box-sizing:border-box;border-radius:17px;border:1.5px solid rgba(255,255,255,.42);pointer-events:none}
-.grp .bd{pointer-events:auto}
-.slot{border-radius:13px;border:1.5px dashed rgba(255,255,255,.3)}
-.sheet{position:absolute;z-index:5;left:0;right:0;top:0;bottom:0;box-sizing:border-box;padding:14px 16px;border-radius:24px;background:rgba(44,44,46,.82);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column}
-.chip{height:28px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.08);color:rgba(235,235,245,.7);font-size:13px;line-height:28px;letter-spacing:-.08px}
-.six .row{height:44px}
-.g4 .num{font-size:20px;line-height:24px}
-.g4 .dot{top:8px;left:9px}
-.whl{position:absolute;z-index:3;right:11px;top:100px;width:40px;display:flex;flex-direction:column;align-items:center;gap:7px}
-.whl .silk{white-space:nowrap}
-.wslot{position:relative;width:34px;height:168px;box-sizing:border-box;padding:4px;border-radius:17px;background:#050506;box-shadow:inset 0 2px 5px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.07)}
-.wslot.ring{outline:2px solid rgba(255,255,255,.92);outline-offset:3px}
-.wcyl{width:100%;height:100%;border-radius:13px;background:linear-gradient(180deg,rgba(0,0,0,.88) 0,rgba(0,0,0,0) 24%,rgba(255,255,255,.1) 50%,rgba(0,0,0,0) 76%,rgba(0,0,0,.88) 100%),repeating-linear-gradient(180deg,#4C4C50 0 2px,#1E1E20 2px 5px);box-shadow:inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.6)}
-.ebar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:12px 2px 5px}
-.ebar span{height:6px;border-radius:3px;background:rgba(255,255,255,.16)}
-.ebar span.f{background:#fff}
-.elab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:0 2px;font-size:11px;line-height:14px;text-align:center;color:rgba(235,235,245,.6)}
-.elab .c{color:#fff;font-weight:600}
-@media (prefers-reduced-transparency: reduce){.sheet{background:#2C2C2E;-webkit-backdrop-filter:none;backdrop-filter:none}.cap{background:#3A3A3C;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.grp{position:absolute;z-index:4;box-sizing:border-box;border-radius:17px;border:1.5px solid rgba(255,255,255,.42);pointer-events:none}
+.slot{position:absolute;z-index:2;box-sizing:border-box;border-radius:13px;border:1.5px dashed rgba(255,255,255,.3)}
+.slot.hot{border:1.5px solid #409CFF;background:rgba(10,132,255,0.20)}
+.tile{position:relative;flex:none;box-sizing:border-box;width:78.8px;height:75px;border-radius:10px;background:#29292C;color:rgba(214,214,220,0.74);text-shadow:0 -1px 0 rgba(0,0,0,0.95),0 1px 0 rgba(255,255,255,0.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 rgba(0,0,0,.6)}
+.tile .lg{position:absolute;bottom:10px;left:13.45px;font-size:15px;line-height:18px;font-weight:600;letter-spacing:0.01em;text-align:left}
+.tile.hole{background:none;box-shadow:none;border:1.5px dashed rgba(255,255,255,.22)}
+.tile.real{background:url(plate/wide.png) no-repeat;background-size:874px 402px}
+.tile.lift{position:absolute;z-index:6;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 26px rgba(0,0,0,.6)}
+.sheet{position:absolute;z-index:6;box-sizing:border-box;padding:13px 17.71px 13px 17.71px;background:rgba(44,44,46,.92);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow-y:auto}
+.sheet>*{flex:none}
+.opt{display:flex;align-items:center;gap:12px;padding:7.5px 11.95px 7.5px 11.95px;border-radius:14px;background:rgba(255,255,255,.08);flex:none}
+.opt .nm{font-size:15px;line-height:20px;font-weight:550;letter-spacing:-0.23px}
+.opt .st{font-size:12px;line-height:16px;font-weight:400;color:rgba(235,235,245,0.60)}
+.chip{box-sizing:border-box;height:28px;padding:6px 9.56px 6px 9.56px;border-radius:8px;background:rgba(255,255,255,.08);color:rgba(235,235,245,.7);font-size:12px;line-height:16px;font-weight:400}
+.use{position:relative;flex:none;display:inline-block}.use svg{display:block;transform:rotate(-90deg)}.use b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;line-height:1;text-box:trim-both cap alphabetic;color:rgba(235,235,245,0.80);font-variant-numeric:tabular-nums}.ebar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:12px 2px 5px}
+.ebar span{height:6px;border-radius:3px;background:rgba(255,255,255,.16)}.ebar span.f{background:#fff}
+.elab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:0 2px;font-size:11px;line-height:14px;text-align:center;color:rgba(235,235,245,0.60)}.elab .c{color:#fff;font-weight:600}
+.tap{position:absolute;z-index:7;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(255,255,255,.2)}
+@keyframes lt-idle{0%,100%{opacity:0.12}}.lt-idle{animation:lt-idle 1s ease-in-out infinite}
+@keyframes lt-think{0%,100%{opacity:0.25}50%{opacity:0.85}}.lt-think{animation:lt-think 2.6s ease-in-out infinite}
+@keyframes lt-run{0%,100%{opacity:0.62}50%{opacity:0.92}}.lt-run{animation:lt-run 0.9s ease-in-out infinite}
+@keyframes lt-wait{0%,49.9%{opacity:1}50%,100%{opacity:0.08}}.lt-wait{animation:lt-wait 0.8s steps(1,end) infinite}
+@keyframes lt-done{0%,100%{opacity:0.95}}.lt-done{animation:lt-done 1s ease-in-out infinite}
+@keyframes lt-err{0%,3.14%,5.91%,9.05%,11.82%,100%{opacity:0.9}3.18%,5.86%,9.09%,11.77%{opacity:0.05}}.lt-err{animation:lt-err 2.2s steps(1,end) infinite}
+@media (prefers-reduced-motion: reduce){[class*="lt-"]{animation:none!important}}
+  svg.clay { overflow: visible; }
+  svg.clay g.body { transform-box: view-box; transform-origin: 12px 22.5px; }
+  svg.clay g.blink { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: clay-blink var(--b, 4.6s) var(--d, 0s) infinite; }
+  svg.clay.wait g.blink { animation-name: clay-dbl; }
+  svg.clay g.pupils { transform-box: view-box; }
+  @keyframes clay-blink { 0%, 93%, 100% { transform: scaleY(0); } 95.5% { transform: scaleY(1); } }
+  @keyframes clay-dbl { 0%, 84%, 90%, 100% { transform: scaleY(0); } 87%, 93% { transform: scaleY(1); } }
+  svg.clay.idle { filter: saturate(.3) brightness(.87); }
+  svg.clay.idle g.body { animation: clay-sleep 6s var(--d, 0s) ease-in-out infinite; }
+  svg.clay.idle g.z { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: clay-z 6s linear infinite; }
+  svg.clay.idle g.z.z2 { animation-delay: -3s; }
+  svg.clay.think g.pupils { animation: clay-look 5s var(--d, 0s) ease-in-out infinite; }
+  svg.clay.think g.tl { animation: clay-lid 5s var(--d, 0s) ease-in-out infinite; }
+  svg.clay.think g.tb { animation: clay-ridge 5s var(--d, 0s) ease-in-out infinite; }
+  @keyframes clay-look { 0%, 14%, 88%, 100% { transform: translate(var(--px), var(--py)); } 32%, 72% { transform: none; } }
+  @keyframes clay-lid { 0%, 14%, 88%, 100% { transform: translateY(var(--lift)); } 30%, 74% { transform: none; } }
+  @keyframes clay-ridge { 0%, 12%, 90%, 100% { transform: translateY(var(--d0)); } 24% { transform: translateY(calc(var(--d0) * -.18)); } 30%, 74% { transform: none; } }
+  svg.clay.run g.pupils { animation: clay-read 1.6s var(--d, 0s) linear infinite; }
+  svg.clay.wait g.body { animation: clay-jump 2s var(--d, 0s) infinite; }
+  svg.clay.done g.body { transform: translateY(-.4px) scale(.98, 1.02); }
+  svg.clay.err g.body { animation: clay-sigh 5.5s var(--d, 0s) ease-in-out infinite; }
+  @keyframes clay-sigh { 0%, 10%, 94%, 100% { transform: none; } 30% { transform: translateY(-.4px) scale(.985, 1.025); } 50% { transform: scale(1.07, .91) rotate(-1.2deg); } 60% { transform: scale(1.06, .92) rotate(.8deg); } 74% { transform: scale(1.05, .93); } }
+  @keyframes clay-sleep { 0%, 100% { transform: rotate(-7deg) scale(1.015, .985); } 50% { transform: rotate(-7deg); } }
+  @keyframes clay-z { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 15% { opacity: 1; } 75% { opacity: .9; } 100% { transform: translate(2.6px, -5.5px) scale(1.05) rotate(10deg); opacity: 0; } }
+  @keyframes clay-read { 0% { transform: translateX(-.4px); } 85% { transform: translateX(.9px); } 100% { transform: translateX(-.4px); } }
+  @keyframes clay-jump { 0%, 50% { transform: none; } 60% { transform: scale(1.14, .84); } 72% { transform: translateY(-3.6px) scale(.92, 1.1); } 84% { transform: scale(1.14, .84); } 92% { transform: scale(.97, 1.04); } 100% { transform: none; } }
+  svg.clay.enter g.body { transform-origin: 12px 13.5px; animation: clay-enter .28s cubic-bezier(.3,1.4,.6,1) both; }
+  @keyframes clay-enter { 0% { transform: scale(0); } 70% { transform: scale(1.08); } 100% { transform: none; } }
+  /* a session that ends pops out like a boba pearl: a squish, a jiggle, gone (draw with className 'leave') */
+  svg.clay.leave g.body { transform-origin: 12px 13.5px; animation: clay-leave .45s ease-in both !important; }
+  svg.clay.leave g.z { display: none; }
+  @keyframes clay-leave { 0% { transform: none; } 25% { transform: scale(1.14, .86); } 48% { transform: scale(.9, 1.1); } 66% { transform: scale(1.06, .95); } 100% { transform: scale(0); } }
+  @media (prefers-reduced-motion: reduce) { svg.clay g.body, svg.clay g.pupils, { animation: none !important; } svg.clay.idle g.z { animation: none !important; } svg.clay.idle g.z.z1 { opacity: .9; } }
 </style>
 </helmet>
-<div class="plate" style="position: relative; width: 874px; height: 402px; overflow: hidden; color: #FFFFFF; font-family: -apple-system, 'SF Pro Text', 'SF Pro Display', Inter, system-ui, sans-serif">
-  <div class="isl open" style="top: 12px; height: 378px; border-radius: 49.5px">
+<div class="dev pl-wide">
+  <div class="isl" style="top: 18px; height: 366px; width: 320px; border-radius: 48px">
     <div class="xv">
-      <div class="xh"><span class="n">1</span><img src="/_blob/d7ab54a8b06e30381ffe0e33e226ca6b" alt="Claude Code" style="width: 28px; height: 28px; border-radius: 7px; object-fit: contain"><span class="xt"><span class="big">api-server</span><span class="st" style="color: #FF9F0A">Needs Approval</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v9M12 18.5h.01"/></svg></div>      <span class="xsub">Wants to run a command with Bash</span>
-      <div class="box code">npm run db:migrate -- --env production</div>
-      <div class="foot" style="padding: 10px 4px 0"><span>Request 1 of 1</span><span style="flex-grow: 1"></span><span>Tap to hide</span></div>
+      <div class="xh"><svg width="32" height="32" class="clay wait bot" viewBox="0 0 24 24" style="--d:-1.05s;--b:5.58s;" role="img" aria-label="Needs approval"><defs><radialGradient id="clay0s0"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="clay0s1"><stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="clay0s2"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="clay0s3"><stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="clay0s4"><stop offset="0" stop-color="#000" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="clay0s5"><stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="clay0s6"><stop offset="0" stop-color="#000" stop-opacity="0.3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="clay0s7"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="clay0h"><path d="M20.19 13.65L19.97 15.10L19.76 16.03L19.58 16.83L19.40 17.56L19.17 18.23L18.86 18.84L18.48 19.39L18.03 19.88L17.53 20.34L16.96 20.77L16.32 20.92L15.56 21.01L14.68 21.08L13.62 21.13L12.00 21.16L10.35 21.17L9.22 21.17L8.23 21.15L7.35 21.09L6.60 20.99L5.98 20.86L5.50 20.37L5.11 19.75L4.77 19.12L4.45 18.47L4.15 17.80L3.88 17.05L3.68 16.20L3.56 15.19L3.54 13.65L3.60 12.10L3.71 11.07L3.91 10.20L4.20 9.44L4.60 8.80L5.10 8.27L5.64 7.84L6.20 7.45L6.76 7.08L7.33 6.70L7.95 6.33L8.65 6.02L9.49 5.79L10.49 5.67L12.00 5.63L13.52 5.64L14.55 5.68L15.47 5.74L16.32 5.85L17.11 6.04L17.84 6.33L18.50 6.71L19.08 7.18L19.60 7.73L20.03 8.39L20.35 9.14L20.51 10.02L20.52 11.00L20.39 12.10L20.19 13.65Z"/></clipPath><filter id="clay0t" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="11" result="n"/><feDiffuseLighting in="n" surfaceScale=".32" diffuseConstant="1" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1=".45" k2=".63" result="t"/><feComposite in="t" in2="SourceAlpha" operator="in"/></filter><clipPath id="clay0e0"><path d="M11.63 12.29L11.65 12.80L11.57 13.31L11.37 13.80L11.05 14.22L10.63 14.56L10.17 14.81L9.68 14.98L9.18 15.07L8.67 15.10L8.17 15.04L7.69 14.90L7.24 14.69L6.82 14.43L6.43 14.11L6.08 13.74L5.81 13.30L5.64 12.81L5.59 12.29L5.68 11.78L5.86 11.30L6.10 10.85L6.40 10.44L6.76 10.08L7.18 9.78L7.65 9.57L8.15 9.45L8.67 9.43L9.18 9.48L9.67 9.61L10.14 9.82L10.56 10.10L10.91 10.46L11.19 10.88L11.39 11.33L11.54 11.80Z"/></clipPath><clipPath id="clay0r0"><path d="M1.70 9.86L5.80 9.86L6.27 9.48L6.73 9.12L7.20 8.81L7.68 8.57L8.15 8.41L8.63 8.35L9.11 8.38L9.59 8.51L10.08 8.73L10.56 9.01L11.05 9.35L11.54 9.70L15.64 9.70L15.64 30L1.70 30Z"/></clipPath><radialGradient id="clay0c8" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ffb572"/><stop offset=".42" stop-color="#ff925c"/><stop offset=".82" stop-color="#bd6c44"/><stop offset="1" stop-color="#945535"/></radialGradient><radialGradient id="clay0c9" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#f6f3ec"/><stop offset=".82" stop-color="#b6b4af"/><stop offset="1" stop-color="#8f8d89"/></radialGradient><radialGradient id="clay0c10" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#212024"/><stop offset=".42" stop-color="#1b1a1d"/><stop offset=".82" stop-color="#141315"/><stop offset="1" stop-color="#100f11"/></radialGradient><radialGradient id="clay0c11" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ca613d"/><stop offset=".42" stop-color="#a34e31"/><stop offset=".82" stop-color="#793a24"/><stop offset="1" stop-color="#5f2d1c"/></radialGradient><radialGradient id="clay0c12" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ca613d"/><stop offset=".42" stop-color="#a34e31"/><stop offset=".82" stop-color="#793a24"/><stop offset="1" stop-color="#5f2d1c"/></radialGradient><clipPath id="clay0e1"><path d="M18.34 12.29L18.27 12.79L18.11 13.27L17.88 13.72L17.60 14.14L17.26 14.52L16.84 14.83L16.37 15.05L15.86 15.18L15.33 15.21L14.81 15.16L14.31 15.02L13.84 14.80L13.43 14.49L13.10 14.11L12.85 13.68L12.67 13.23L12.54 12.77L12.45 12.29L12.42 11.79L12.49 11.29L12.67 10.80L12.96 10.36L13.35 10.00L13.80 9.72L14.29 9.52L14.81 9.41L15.33 9.39L15.84 9.47L16.32 9.64L16.77 9.88L17.17 10.16L17.54 10.49L17.87 10.87L18.13 11.30L18.30 11.78Z"/></clipPath><clipPath id="clay0r1"><path d="M8.36 9.70L12.46 9.70L12.95 9.35L13.44 9.01L13.92 8.73L14.41 8.51L14.89 8.38L15.37 8.35L15.85 8.41L16.32 8.57L16.80 8.81L17.27 9.12L17.73 9.48L18.20 9.86L22.30 9.86L22.30 30L8.36 30Z"/></clipPath><radialGradient id="clay0c13" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ffb572"/><stop offset=".42" stop-color="#ff925c"/><stop offset=".82" stop-color="#bd6c44"/><stop offset="1" stop-color="#945535"/></radialGradient><radialGradient id="clay0c14" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#f6f3ec"/><stop offset=".82" stop-color="#b6b4af"/><stop offset="1" stop-color="#8f8d89"/></radialGradient><radialGradient id="clay0c15" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#212024"/><stop offset=".42" stop-color="#1b1a1d"/><stop offset=".82" stop-color="#141315"/><stop offset="1" stop-color="#100f11"/></radialGradient><radialGradient id="clay0c16" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ca613d"/><stop offset=".42" stop-color="#a34e31"/><stop offset=".82" stop-color="#793a24"/><stop offset="1" stop-color="#5f2d1c"/></radialGradient><radialGradient id="clay0c17" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ca613d"/><stop offset=".42" stop-color="#a34e31"/><stop offset=".82" stop-color="#793a24"/><stop offset="1" stop-color="#5f2d1c"/></radialGradient><radialGradient id="clay0c18" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ff8856"/><stop offset=".42" stop-color="#e66e45"/><stop offset=".82" stop-color="#aa5133"/><stop offset="1" stop-color="#854028"/></radialGradient><radialGradient id="clay0c19" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#ff975f"/><stop offset=".42" stop-color="#FF7A4D"/><stop offset=".82" stop-color="#bd5a39"/><stop offset="1" stop-color="#94472d"/></radialGradient><radialGradient id="clay0c20" cx="34%" cy="27%" r="82%"><stop offset="0" stop-color="#342f3c"/><stop offset=".42" stop-color="#2a2630"/><stop offset=".82" stop-color="#1f1c24"/><stop offset="1" stop-color="#18161c"/></radialGradient></defs><ellipse cx="12" cy="22.6" rx="7.784645190641516" ry="1" fill="#000" fill-opacity=".5"/><g class="body"><g filter="url(#clay0t)"><path d="M20.19 13.65L19.97 15.10L19.76 16.03L19.58 16.83L19.40 17.56L19.17 18.23L18.86 18.84L18.48 19.39L18.03 19.88L17.53 20.34L16.96 20.77L16.32 20.92L15.56 21.01L14.68 21.08L13.62 21.13L12.00 21.16L10.35 21.17L9.22 21.17L8.23 21.15L7.35 21.09L6.60 20.99L5.98 20.86L5.50 20.37L5.11 19.75L4.77 19.12L4.45 18.47L4.15 17.80L3.88 17.05L3.68 16.20L3.56 15.19L3.54 13.65L3.60 12.10L3.71 11.07L3.91 10.20L4.20 9.44L4.60 8.80L5.10 8.27L5.64 7.84L6.20 7.45L6.76 7.08L7.33 6.70L7.95 6.33L8.65 6.02L9.49 5.79L10.49 5.67L12.00 5.63L13.52 5.64L14.55 5.68L15.47 5.74L16.32 5.85L17.11 6.04L17.84 6.33L18.50 6.71L19.08 7.18L19.60 7.73L20.03 8.39L20.35 9.14L20.51 10.02L20.52 11.00L20.39 12.10L20.19 13.65Z" fill="url(#clay0c19)"/><g clip-path="url(#clay0h)"><g transform="rotate(6 15.82 15.49)"><ellipse cx="15.62" cy="15.29" rx="0.86" ry="0.65" fill="url(#clay0s0)"/><ellipse cx="16.07" cy="15.74" rx="0.68" ry="0.45" fill="url(#clay0s1)"/></g><g transform="rotate(10 11.46 14.92)"><ellipse cx="11.26" cy="14.72" rx="1.39" ry="1.01" fill="url(#clay0s2)"/><ellipse cx="11.71" cy="15.17" rx="1.11" ry="0.71" fill="url(#clay0s3)"/></g><g transform="rotate(-6 13.98 11.80)"><ellipse cx="13.78" cy="11.60" rx="0.92" ry="0.63" fill="url(#clay0s4)"/><ellipse cx="14.23" cy="12.05" rx="0.74" ry="0.44" fill="url(#clay0s5)"/></g><ellipse cx="14.515393557192455" cy="21.8" rx="8.803877450173593" ry="4.484536237379675" fill="url(#clay0s6)"/><ellipse cx="8.813834827556224" cy="8.591002355354412" rx="3.5215509800694367" ry="1.6307404499562457" transform="rotate(-14 8.813834827556224 8.591002355354412)" fill="url(#clay0s7)"/></g><g transform="translate(0 0.09)"><g transform="translate(.3 .5)" fill="#000" fill-opacity=".26"><path d="M8.4 6.6q.2-3.4 1.2-5.2q.6 2 1.2 2.6q.4-2.8 1.2-3.8q.8 1 1.2 3.8q.6-.6 1.2-2.6q1 1.8 1.2 5.2z"/></g><g fill="url(#clay0c20)"><path d="M8.4 6.6q.2-3.4 1.2-5.2q.6 2 1.2 2.6q.4-2.8 1.2-3.8q.8 1 1.2 3.8q.6-.6 1.2-2.6q1 1.8 1.2 5.2z"/></g></g><g clip-path="url(#clay0r0)"><g clip-path="url(#clay0e0)"><path d="M11.63 12.29L11.65 12.80L11.57 13.31L11.37 13.80L11.05 14.22L10.63 14.56L10.17 14.81L9.68 14.98L9.18 15.07L8.67 15.10L8.17 15.04L7.69 14.90L7.24 14.69L6.82 14.43L6.43 14.11L6.08 13.74L5.81 13.30L5.64 12.81L5.59 12.29L5.68 11.78L5.86 11.30L6.10 10.85L6.40 10.44L6.76 10.08L7.18 9.78L7.65 9.57L8.15 9.45L8.67 9.43L9.18 9.48L9.67 9.61L10.14 9.82L10.56 10.10L10.91 10.46L11.19 10.88L11.39 11.33L11.54 11.80Z" fill="url(#clay0c9)"/><g class="pupils"><g transform="translate(.3 .5)" fill="#000" fill-opacity=".26"><path d="M10.39 12.29L10.41 12.60L10.37 12.91L10.25 13.20L10.06 13.46L9.81 13.65L9.54 13.80L9.25 13.90L8.96 13.95L8.67 13.96L8.38 13.92L8.11 13.83L7.85 13.71L7.61 13.56L7.37 13.38L7.16 13.16L7.00 12.90L6.90 12.60L6.88 12.29L6.93 11.98L7.04 11.70L7.18 11.43L7.35 11.18L7.56 10.96L7.80 10.78L8.08 10.66L8.37 10.59L8.67 10.58L8.96 10.61L9.25 10.69L9.52 10.81L9.76 10.99L9.96 11.20L10.11 11.45L10.23 11.72L10.32 12.00Z"/></g><g fill="url(#clay0c10)"><path d="M10.39 12.29L10.41 12.60L10.37 12.91L10.25 13.20L10.06 13.46L9.81 13.65L9.54 13.80L9.25 13.90L8.96 13.95L8.67 13.96L8.38 13.92L8.11 13.83L7.85 13.71L7.61 13.56L7.37 13.38L7.16 13.16L7.00 12.90L6.90 12.60L6.88 12.29L6.93 11.98L7.04 11.70L7.18 11.43L7.35 11.18L7.56 10.96L7.80 10.78L8.08 10.66L8.37 10.59L8.67 10.58L8.96 10.61L9.25 10.69L9.52 10.81L9.76 10.99L9.96 11.20L10.11 11.45L10.23 11.72L10.32 12.00Z"/></g><circle cx="8.014509451075334" cy="11.565138454628508" r="0.6202819617252091" fill="#fff"/><circle cx="9.358453701479954" cy="12.978002923002595" r="0.2756808718778707" fill="#fff" fill-opacity=".85"/></g><g class="blink"><rect x="4.698552471377187" y="8.818101692899829" width="7.94139810081618" height="6.94139810081618" fill="url(#clay0c11)"/></g></g><g transform="translate(.3 .5)" fill="#000" fill-opacity=".26"><path fill-rule="evenodd" d="M12.24 12.29L12.15 12.88L11.96 13.45L11.71 13.99L11.39 14.50L10.98 14.96L10.49 15.35L9.92 15.63L9.31 15.79L8.67 15.86L8.03 15.82L7.40 15.66L6.83 15.38L6.34 14.98L5.95 14.50L5.67 13.97L5.47 13.42L5.32 12.86L5.22 12.29L5.19 11.69L5.28 11.09L5.51 10.52L5.86 10.00L6.30 9.56L6.83 9.20L7.41 8.93L8.03 8.77L8.67 8.74L9.30 8.84L9.89 9.05L10.43 9.34L10.92 9.68L11.38 10.08L11.77 10.55L12.06 11.09L12.22 11.68Z M11.63 12.29L11.65 12.80L11.57 13.31L11.37 13.80L11.05 14.22L10.63 14.56L10.17 14.81L9.68 14.98L9.18 15.07L8.67 15.10L8.17 15.04L7.69 14.90L7.24 14.69L6.82 14.43L6.43 14.11L6.08 13.74L5.81 13.30L5.64 12.81L5.59 12.29L5.68 11.78L5.86 11.30L6.10 10.85L6.40 10.44L6.76 10.08L7.18 9.78L7.65 9.57L8.15 9.45L8.67 9.43L9.18 9.48L9.67 9.61L10.14 9.82L10.56 10.10L10.91 10.46L11.19 10.88L11.39 11.33L11.54 11.80Z"/></g><g fill="url(#clay0c12)"><path fill-rule="evenodd" d="M12.24 12.29L12.15 12.88L11.96 13.45L11.71 13.99L11.39 14.50L10.98 14.96L10.49 15.35L9.92 15.63L9.31 15.79L8.67 15.86L8.03 15.82L7.40 15.66L6.83 15.38L6.34 14.98L5.95 14.50L5.67 13.97L5.47 13.42L5.32 12.86L5.22 12.29L5.19 11.69L5.28 11.09L5.51 10.52L5.86 10.00L6.30 9.56L6.83 9.20L7.41 8.93L8.03 8.77L8.67 8.74L9.30 8.84L9.89 9.05L10.43 9.34L10.92 9.68L11.38 10.08L11.77 10.55L12.06 11.09L12.22 11.68Z M11.63 12.29L11.65 12.80L11.57 13.31L11.37 13.80L11.05 14.22L10.63 14.56L10.17 14.81L9.68 14.98L9.18 15.07L8.67 15.10L8.17 15.04L7.69 14.90L7.24 14.69L6.82 14.43L6.43 14.11L6.08 13.74L5.81 13.30L5.64 12.81L5.59 12.29L5.68 11.78L5.86 11.30L6.10 10.85L6.40 10.44L6.76 10.08L7.18 9.78L7.65 9.57L8.15 9.45L8.67 9.43L9.18 9.48L9.67 9.61L10.14 9.82L10.56 10.10L10.91 10.46L11.19 10.88L11.39 11.33L11.54 11.80Z"/></g></g><g transform="translate(0 .75)" fill="#000" fill-opacity=".22"><path d="M5.29 9.88L5.78 9.36L6.18 8.92L6.58 8.49L6.98 8.09L7.38 7.75L7.78 7.49L8.19 7.34L8.60 7.30L9.01 7.37L9.43 7.55L9.85 7.79L10.26 8.10L10.69 8.43L11.11 8.79L11.53 9.18L12.07 9.69L11.56 10.23L11.14 10.00L10.72 9.78L10.31 9.59L9.89 9.46L9.48 9.39L9.07 9.37L8.66 9.40L8.25 9.45L7.84 9.53L7.43 9.64L7.03 9.78L6.62 9.95L6.22 10.15L5.81 10.37Z"/></g><g transform="translate(.3 .5)" fill="#000" fill-opacity=".26"><path d="M5.29 9.88L5.78 9.36L6.18 8.92L6.58 8.49L6.98 8.09L7.38 7.75L7.78 7.49L8.19 7.34L8.60 7.30L9.01 7.37L9.43 7.55L9.85 7.79L10.26 8.10L10.69 8.43L11.11 8.79L11.53 9.18L12.07 9.69L11.56 10.23L11.14 10.00L10.72 9.78L10.31 9.59L9.89 9.46L9.48 9.39L9.07 9.37L8.66 9.40L8.25 9.45L7.84 9.53L7.43 9.64L7.03 9.78L6.62 9.95L6.22 10.15L5.81 10.37Z"/></g><g fill="url(#clay0c8)"><path d="M5.29 9.88L5.78 9.36L6.18 8.92L6.58 8.49L6.98 8.09L7.38 7.75L7.78 7.49L8.19 7.34L8.60 7.30L9.01 7.37L9.43 7.55L9.85 7.79L10.26 8.10L10.69 8.43L11.11 8.79L11.53 9.18L12.07 9.69L11.56 10.23L11.14 10.00L10.72 9.78L10.31 9.59L9.89 9.46L9.48 9.39L9.07 9.37L8.66 9.40L8.25 9.45L7.84 9.53L7.43 9.64L7.03 9.78L6.62 9.95L6.22 10.15L5.81 10.37Z"/></g><g clip-path="url(#clay0r1)"><g clip-path="url(#clay0e1)"><path d="M18.34 12.29L18.27 12.79L18.11 13.27L17.88 13.72L17.60 14.14L17.26 14.52L16.84 14.83L16.37 15.05L15.86 15.18L15.33 15.21L14.81 15.16L14.31 15.02L13.84 14.80L13.43 14.49L13.10 14.11L12.85 13.68L12.67 13.23L12.54 12.77L12.45 12.29L12.42 11.79L12.49 11.29L12.67 10.80L12.96 10.36L13.35 10.00L13.80 9.72L14.29 9.52L14.81 9.41L15.33 9.39L15.84 9.47L16.32 9.64L16.77 9.88L17.17 10.16L17.54 10.49L17.87 10.87L18.13 11.30L18.30 11.78Z" fill="url(#clay0c14)"/><g class="pupils"><g transform="translate(.3 .5)" fill="#000" fill-opacity=".26"><path d="M17.03 12.29L17.03 12.59L16.99 12.89L16.89 13.19L16.73 13.46L16.51 13.69L16.23 13.85L15.93 13.93L15.63 13.96L15.33 13.95L15.04 13.92L14.76 13.86L14.49 13.75L14.24 13.59L14.03 13.38L13.86 13.14L13.72 12.87L13.63 12.59L13.59 12.29L13.61 11.98L13.69 11.69L13.83 11.42L14.01 11.18L14.23 10.97L14.46 10.78L14.73 10.63L15.02 10.53L15.33 10.50L15.64 10.56L15.92 10.68L16.17 10.84L16.39 11.03L16.59 11.23L16.76 11.46L16.90 11.72L16.99 12.00Z"/></g><g fill="url(#clay0c15)"><path d="M17.03 12.29L17.03 12.59L16.99 12.89L16.89 13.19L16.73 13.46L16.51 13.69L16.23 13.85L15.93 13.93L15.63 13.96L15.33 13.95L15.04 13.92L14.76 13.86L14.49 13.75L14.24 13.59L14.03 13.38L13.86 13.14L13.72 12.87L13.63 12.59L13.59 12.29L13.61 11.98L13.69 11.69L13.83 11.42L14.01 11.18L14.23 10.97L14.46 10.78L14.73 10.63L15.02 10.53L15.33 10.50L15.64 10.56L15.92 10.68L16.17 10.84L16.39 11.03L16.59 11.23L16.76 11.46L16.90 11.72L16.99 12.00Z"/></g><circle cx="14.67600640750478" cy="11.565138454628508" r="0.6202819617252091" fill="#fff"/><circle cx="16.019950657909398" cy="12.978002923002595" r="0.2756808718778707" fill="#fff" fill-opacity=".85"/></g><g class="blink"><rect x="11.360049427806633" y="8.818101692899829" width="7.94139810081618" height="6.94139810081618" fill="url(#clay0c16)"/></g></g><g transform="translate(.3 .5)" fill="#000" fill-opacity=".26"><path fill-rule="evenodd" d="M18.95 12.29L18.91 12.90L18.76 13.50L18.47 14.05L18.09 14.54L17.64 14.95L17.13 15.31L16.57 15.60L15.97 15.79L15.33 15.86L14.70 15.78L14.10 15.57L13.57 15.25L13.10 14.86L12.69 14.44L12.33 13.97L12.04 13.45L11.84 12.89L11.76 12.29L11.78 11.68L11.90 11.08L12.12 10.49L12.46 9.95L12.91 9.49L13.47 9.16L14.08 8.96L14.71 8.89L15.33 8.91L15.93 8.99L16.52 9.13L17.08 9.34L17.61 9.65L18.06 10.06L18.43 10.55L18.69 11.10L18.87 11.68Z M18.34 12.29L18.27 12.79L18.11 13.27L17.88 13.72L17.60 14.14L17.26 14.52L16.84 14.83L16.37 15.05L15.86 15.18L15.33 15.21L14.81 15.16L14.31 15.02L13.84 14.80L13.43 14.49L13.10 14.11L12.85 13.68L12.67 13.23L12.54 12.77L12.45 12.29L12.42 11.79L12.49 11.29L12.67 10.80L12.96 10.36L13.35 10.00L13.80 9.72L14.29 9.52L14.81 9.41L15.33 9.39L15.84 9.47L16.32 9.64L16.77 9.88L17.17 10.16L17.54 10.49L17.87 10.87L18.13 11.30L18.30 11.78Z"/></g><g fill="url(#clay0c17)"><path fill-rule="evenodd" d="M18.95 12.29L18.91 12.90L18.76 13.50L18.47 14.05L18.09 14.54L17.64 14.95L17.13 15.31L16.57 15.60L15.97 15.79L15.33 15.86L14.70 15.78L14.10 15.57L13.57 15.25L13.10 14.86L12.69 14.44L12.33 13.97L12.04 13.45L11.84 12.89L11.76 12.29L11.78 11.68L11.90 11.08L12.12 10.49L12.46 9.95L12.91 9.49L13.47 9.16L14.08 8.96L14.71 8.89L15.33 8.91L15.93 8.99L16.52 9.13L17.08 9.34L17.61 9.65L18.06 10.06L18.43 10.55L18.69 11.10L18.87 11.68Z M18.34 12.29L18.27 12.79L18.11 13.27L17.88 13.72L17.60 14.14L17.26 14.52L16.84 14.83L16.37 15.05L15.86 15.18L15.33 15.21L14.81 15.16L14.31 15.02L13.84 14.80L13.43 14.49L13.10 14.11L12.85 13.68L12.67 13.23L12.54 12.77L12.45 12.29L12.42 11.79L12.49 11.29L12.67 10.80L12.96 10.36L13.35 10.00L13.80 9.72L14.29 9.52L14.81 9.41L15.33 9.39L15.84 9.47L16.32 9.64L16.77 9.88L17.17 10.16L17.54 10.49L17.87 10.87L18.13 11.30L18.30 11.78Z"/></g></g><g transform="translate(0 .75)" fill="#000" fill-opacity=".22"><path d="M11.91 9.69L12.47 9.16L12.89 8.78L13.32 8.43L13.73 8.11L14.15 7.82L14.57 7.58L14.99 7.41L15.40 7.33L15.81 7.35L16.22 7.48L16.62 7.73L17.02 8.06L17.42 8.46L17.82 8.90L18.22 9.35L18.71 9.88L18.19 10.38L17.78 10.17L17.38 9.98L16.97 9.81L16.57 9.67L16.16 9.54L15.75 9.44L15.34 9.37L14.93 9.33L14.52 9.35L14.11 9.43L13.69 9.58L13.28 9.78L12.86 10.01L12.44 10.25Z"/></g><g transform="translate(.3 .5)" fill="#000" fill-opacity=".26"><path d="M11.91 9.69L12.47 9.16L12.89 8.78L13.32 8.43L13.73 8.11L14.15 7.82L14.57 7.58L14.99 7.41L15.40 7.33L15.81 7.35L16.22 7.48L16.62 7.73L17.02 8.06L17.42 8.46L17.82 8.90L18.22 9.35L18.71 9.88L18.19 10.38L17.78 10.17L17.38 9.98L16.97 9.81L16.57 9.67L16.16 9.54L15.75 9.44L15.34 9.37L14.93 9.33L14.52 9.35L14.11 9.43L13.69 9.58L13.28 9.78L12.86 10.01L12.44 10.25Z"/></g><g fill="url(#clay0c13)"><path d="M11.91 9.69L12.47 9.16L12.89 8.78L13.32 8.43L13.73 8.11L14.15 7.82L14.57 7.58L14.99 7.41L15.40 7.33L15.81 7.35L16.22 7.48L16.62 7.73L17.02 8.06L17.42 8.46L17.82 8.90L18.22 9.35L18.71 9.88L18.19 10.38L17.78 10.17L17.38 9.98L16.97 9.81L16.57 9.67L16.16 9.54L15.75 9.44L15.34 9.37L14.93 9.33L14.52 9.35L14.11 9.43L13.69 9.58L13.28 9.78L12.86 10.01L12.44 10.25Z"/></g><g transform="translate(0 1.35)"><g transform="translate(12 14.6) scale(0.98) translate(-12 -14.6)"><g transform="translate(.3 .5)" fill="#000" fill-opacity=".26"><path d="M14.50 14.60L14.40 14.95L14.22 15.27L14.00 15.55L13.75 15.81L13.46 16.03L13.12 16.21L12.76 16.33L12.38 16.39L12.00 16.42L11.61 16.41L11.22 16.37L10.84 16.26L10.50 16.08L10.23 15.83L10.04 15.53L9.90 15.23L9.79 14.92L9.69 14.60L9.65 14.26L9.70 13.91L9.86 13.58L10.13 13.31L10.47 13.10L10.84 12.94L11.22 12.84L11.61 12.78L12.00 12.79L12.37 12.85L12.72 12.96L13.05 13.10L13.38 13.24L13.72 13.41L14.05 13.62L14.32 13.90L14.48 14.24Z"/></g><g fill="url(#clay0c18)"><path d="M14.50 14.60L14.40 14.95L14.22 15.27L14.00 15.55L13.75 15.81L13.46 16.03L13.12 16.21L12.76 16.33L12.38 16.39L12.00 16.42L11.61 16.41L11.22 16.37L10.84 16.26L10.50 16.08L10.23 15.83L10.04 15.53L9.90 15.23L9.79 14.92L9.69 14.60L9.65 14.26L9.70 13.91L9.86 13.58L10.13 13.31L10.47 13.10L10.84 12.94L11.22 12.84L11.61 12.78L12.00 12.79L12.37 12.85L12.72 12.96L13.05 13.10L13.38 13.24L13.72 13.41L14.05 13.62L14.32 13.90L14.48 14.24Z"/></g></g></g></g></g></svg><span class="xt"><span class="big">Users API migration</span><span class="sub">Needs approval</span></span></div>
+      <span class="xsub">Wants to run a command with Bash</span>
+      <div class="bx code">npm run db:migrate -- --env production</div>
+      <div class="foot" style="padding: 10px 4px 0"><span>Request 1 of 1</span></div>
     </div>
   </div>
-  <span class="cam" aria-hidden="true"></span>
-
-  <div class="whl">
-    <span class="led" role="img" aria-label="Effort wheel light" style="background: #3A3A3C; box-shadow: inset 0 1px 2px rgba(0,0,0,.7)"></span>
-    <div class="wslot" role="slider" aria-label="Effort wheel" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3" tabindex="0"><div class="wcyl"></div></div>
-    <span class="silk">Effort</span>
-  </div>
-  <div style="position: absolute; z-index: 3; top: 16px; bottom: 21px; left: 348px; right: 62px; display: flex; flex-direction: column; gap: 9px">
-    <div style="height: 36px; flex: none; display: flex; align-items: center; gap: 8px">
-      <span class="screw" aria-hidden="true"></span>
-      <span class="silk">Link</span>
-      <span class="led" role="img" aria-label="Link light" style="background: #30D158; box-shadow: 0 0 8px #30D158, inset 0 1px 1px rgba(255,255,255,.6)"></span>
-      <div style="flex-grow: 1"></div>
-      <span class="silk">Request</span>
-      <span class="led" role="img" aria-label="Request light" style="background: #FF9F0A; box-shadow: 0 0 10px #FF9F0A, inset 0 1px 1px rgba(255,255,255,.6)"></span>
-      <span class="screw" aria-hidden="true"></span>
-    </div>
-    <div class="g4" style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 9px">
-      <div class="well">
-        <span class="glow" aria-hidden="true" style="background: #FF9F0A"></span>
-        <button class="key" aria-label="Session 1"><span class="dot" style="background: #FF9F0A; box-shadow: 0 0 7px #FF9F0A"></span><span class="num">1</span></button>
-      </div>
-      <div class="well">
-        <span class="glow" aria-hidden="true" style="background: #30D158"></span>
-        <button class="key" aria-label="Session 2"><span class="dot" style="background: #30D158; box-shadow: 0 0 7px #30D158"></span><span class="num">2</span></button>
-      </div>
-      <div class="well">
-        <button class="key" aria-label="Session 3"><span class="dot" style="background: #48484A"></span><span class="num">3</span></button>
-      </div>
-      <div class="well" style="grid-column: span 2">
-        <button class="key solid"><svg class="gl l" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="leg l">deny</span></button>
-      </div>
-      <div class="well">
-        <span class="glow" aria-hidden="true" style="background: #64D2FF; opacity: .6"></span>
-        <button class="key" aria-label="Session 4"><span class="dot" style="background: #64D2FF; box-shadow: 0 0 7px #64D2FF"></span><span class="num">4</span></button>
-      </div>
-      <div class="well">
-        <span class="glow" aria-hidden="true" style="background: #FF453A"></span>
-        <button class="key" aria-label="Session 5"><span class="dot" style="background: #FF453A; box-shadow: 0 0 7px #FF453A"></span><span class="num">5</span></button>
-      </div>
-      <div class="well">
-        <span class="glow" aria-hidden="true" style="background: #FFFFFF; opacity: .32"></span>
-        <button class="key" aria-label="Session 6"><span class="dot" style="background: #FFFFFF; box-shadow: 0 0 7px #FFFFFF"></span><span class="num">6</span></button>
-      </div>
-      <div class="well" style="grid-column: span 2; grid-row: span 2">
-        <button class="key tint"><svg class="gl r" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="leg r">allow</span></button>
-      </div>
-      <div class="well">
-        <button class="key solid" aria-label="Saved reply: run tests"><span class="leg l">run<br>tests</span></button>
-      </div>
-      <div class="well">
-        <button class="key solid" aria-label="Saved reply: explain"><span class="leg l">explain</span></button>
-      </div>
-      <div class="well">
-        <button class="key solid" aria-label="Always allow for this session"><span class="leg l">always<br>allow</span></button>
-      </div>
-      <div class="well" style="grid-column: span 2">
-        <button class="key solid" aria-label="Redirect, hold to talk"><svg class="gl l" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span class="alt">hold to talk</span><span class="leg l">redirect</span></button>
-      </div>
-      <div class="well">
-        <button class="key solid off"><span class="leg l">cancel</span></button>
-      </div>
-      <div class="well" style="grid-column: span 2">
-        <button class="key solid off"><svg class="gl r" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span class="leg r">send</span></button>
-      </div>
-    </div>
-
-  </div>
+  <span class="cam" aria-hidden="true" style="left: 19px; top: 188px"></span>
+  <span class="lit lt-wait" aria-hidden="true" style="left: 344px; top: 14px; width: 92.8px; height: 92px; background-position: -344px -14px; border-radius: 17px"></span>
+  <span class="lit lt-done" aria-hidden="true" style="left: 438.8px; top: 14px; width: 92.8px; height: 92px; background-position: -438.8px -14px; border-radius: 17px"></span>
+  <span class="lit lt-idle" aria-hidden="true" style="left: 533.6px; top: 14px; width: 92.8px; height: 92px; background-position: -533.6px -14px; border-radius: 17px"></span>
+  <span class="lit lt-think" aria-hidden="true" style="left: 344px; top: 108px; width: 92.8px; height: 92px; background-position: -344px -108px; border-radius: 17px"></span>
+  <span class="lit lt-err" aria-hidden="true" style="left: 438.8px; top: 108px; width: 92.8px; height: 92px; background-position: -438.8px -108px; border-radius: 17px"></span>
+  <span class="lit lt-run" aria-hidden="true" style="left: 533.6px; top: 108px; width: 92.8px; height: 92px; background-position: -533.6px -108px; border-radius: 17px"></span>
+  <button class="over glass" aria-label="Session 1" style="left: 351px; top: 18.5px; width: 78.8px; height: 75px"><span class="dot lt-wait" style="background: #FF7A4D; box-shadow: 0 0 6px #FF7A4D"></span><span class="num">1</span></button>
+  <button class="over glass" aria-label="Session 2" style="left: 445.8px; top: 18.5px; width: 78.8px; height: 75px"><span class="dot lt-done" style="background: #FF3D9A; box-shadow: 0 0 6px #FF3D9A"></span><span class="num">2</span></button>
+  <button class="over glass" aria-label="Session 3" style="left: 540.6px; top: 18.5px; width: 78.8px; height: 75px"><span class="dot lt-idle" style="background: #3B82FF; box-shadow: 0 0 6px #3B82FF"></span><span class="num">3</span></button>
+  <button class="over action" aria-label="deny" style="left: 635.4px; top: 18.5px; width: 173.6px; height: 75px"><svg class="gl" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="lg">deny</span></button>
+  <button class="over glass" aria-label="Session 4" style="left: 351px; top: 112.5px; width: 78.8px; height: 75px"><span class="dot lt-think" style="background: #4BD964; box-shadow: 0 0 6px #4BD964"></span><span class="num">4</span></button>
+  <button class="over glass" aria-label="Session 5" style="left: 445.8px; top: 112.5px; width: 78.8px; height: 75px"><span class="dot lt-err" style="background: #FFC83D; box-shadow: 0 0 6px #FFC83D"></span><span class="num">5</span></button>
+  <button class="over glass" aria-label="Session 6" style="left: 540.6px; top: 112.5px; width: 78.8px; height: 75px"><span class="dot lt-run" style="background: #F4F1EA; box-shadow: 0 0 6px #F4F1EA"></span><span class="num">6</span></button>
+  <button class="over primary" aria-label="allow" style="left: 635.4px; top: 112.5px; width: 173.6px; height: 169px"><svg class="gl r" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="lg r">allow</span></button>
+  <button class="over action" aria-label="run tests (saved reply)" style="left: 351px; top: 206.5px; width: 78.8px; height: 75px"><span class="lg">run<br>tests</span></button>
+  <button class="over action" aria-label="explain (saved reply)" style="left: 445.8px; top: 206.5px; width: 78.8px; height: 75px"><span class="lg">explain</span></button>
+  <button class="over action" aria-label="always allow for this session" style="left: 540.6px; top: 206.5px; width: 78.8px; height: 75px"><span class="lg">always<br>allow</span></button>
+  <button class="over action" aria-label="redirect, hold to talk" style="left: 351px; top: 300.5px; width: 173.6px; height: 75px"><svg class="gl" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span class="hint">hold to talk</span><span class="lg">redirect</span></button>
+  <button class="over action off" aria-label="cancel" style="left: 540.6px; top: 300.5px; width: 78.8px; height: 75px"><span class="lg">cancel</span></button>
+  <button class="over action off" aria-label="send" style="left: 635.4px; top: 300.5px; width: 173.6px; height: 75px"><svg class="gl r" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span class="lg r">send</span></button>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":874,"height":402}}'>

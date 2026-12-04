@@ -16,11 +16,11 @@
   .phone { position: absolute; left: 0; top: 0; width: 874px; height: 402px; transform-origin: 0 0; transform: scale(calc(100cqw / 874px));
     border-radius: 62px; overflow: hidden; background: #111; font-family: "Allo", -apple-system, sans-serif;
     box-shadow: 0 0 0 6px #0a0a0b, 0 0 0 7px #3a3a3e, 0 30px 70px rgba(0,0,0,.45); }
-  .island { position: absolute; left: 14px; top: 12px; width: 240px; height: 378px; border-radius: 49.5px; background: #000; padding: 26px 18px 18px 46px; color: #fff; z-index: 3; }
+  .island { position: absolute; left: 14px; top: 18px; width: 240px; height: 366px; /* border-radius set from ISLAND.r in the script */ background: #000; padding: 26px 18px 18px 46px; color: #fff; z-index: 3; }
   .island::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     background: linear-gradient(118deg, rgba(255,255,255,.075) 0%, rgba(255,255,255,.02) 26%, transparent 42%), radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.03), transparent 60%);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 1.5px 0 rgba(255,255,255,.06), inset 0 10px 22px rgba(0,0,0,.55); }
-  .cam { position: absolute; left: 18px; top: 189px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #1b2030, #050507 70%); }
+  .cam { position: absolute; left: 5px; top: 170px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #1b2030, #050507 70%); }
   .row { display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 8px; border-radius: 14px; }
   .row .n { width: 9px; font-size: 13px; color: rgba(235,235,245,.5); }
   /* Bots (A-11): shape = which session, face = state, all white; no status glyphs or row colours */
@@ -36,13 +36,20 @@
   .over.glass { color: rgba(255,255,255,.9); text-shadow: 0 -1px 0 rgba(0,0,0,.45), 0 1px 1px rgba(255,255,255,.18); }
   .over.primary { color: rgba(255,255,255,.9); text-shadow: 0 -1px 0 rgba(0,30,80,.55), 0 1px 0 rgba(255,255,255,.22); }
   .over .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 25px; font-weight: 500; letter-spacing: .2px; }
-  .over .dot { position: absolute; top: 10px; left: 11px; text-shadow: none; width: 6px; height: 6px; border-radius: 3px; background: #48484a; }
-  .over .lg { position: absolute; bottom: 11px; left: 13px; font-size: 15px; line-height: 18px; font-weight: 600; letter-spacing: .01em; }
-  .over .lg.r { left: auto; right: 13px; text-align: right; }
-  .over .gl { position: absolute; top: 8px; right: 10px; font-size: 13px; opacity: .85; }
-  .over .hint { position: absolute; top: 9px; right: 11px; font-size: 11px; opacity: .55; }
+  /* .dot, .lg, .gl and .hint positions are derived in the script (optical padding, as in gen-boards.mjs) */
+  .over .dot { position: absolute; text-shadow: none; background: #48484a; }
+  .over .lg { position: absolute; font-size: 15px; line-height: 18px; font-weight: 600; letter-spacing: .01em; }
+  .over .lg.r { left: auto; text-align: right; }
+  .over .gl { position: absolute; display: grid; place-items: center; font-size: 13px; opacity: .85; }
+  .over .hint { position: absolute; font-size: 11px; line-height: 13px; opacity: .55; }
   .over.unlit { color: rgba(232,232,237,.38); }
   .status { font-size: 13px; color: #98989f; margin-top: 10px; }
+  /* ?plate: only the slab and caps, 874 x 402 at the top left, for the mockup boards */
+  body.plate-only { padding: 0; background: #000; overflow: hidden; }
+  body.plate-only main { max-width: none; }
+  body.plate-only h1, body.plate-only p, body.plate-only .status, body.plate-only .island { display: none; }
+  body.plate-only .frame { width: 874px; height: 402px; aspect-ratio: auto; }
+  body.plate-only .phone { transform: none; border-radius: 0; box-shadow: none; }
 </style>
 <script>
   // three.js from the repo through the design-boards server (port 8092, which works offline),
@@ -92,10 +99,44 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+// ---------- options ----------
+// ?plate renders only the slab and caps, unlit, at 874 x 402 with nothing on top: the mockup boards
+// (design/mockups/gen-boards.mjs) use it as a background image rendered once, with their legends, lights and
+// island drawn over it. &layout= narrow (at rest) | wide (something to read) | pair
+// (one big well for the camera view); &omit=always leaves the Always Allow cap out (layout mode).
+const OPT = new URLSearchParams(location.search);
+const PLATE = OPT.has('plate');
+const LAYOUT = OPT.get('layout') || 'narrow';
+const OMIT = (OPT.get('omit') || '').split(',').filter(Boolean);
+if (PLATE) document.body.classList.add('plate-only');
+
 // ---------- layout, in points ----------
 const W = 874, H = 402;
-const ISLAND = { x: 14, y: 12, w: 240, h: 378, r: 49.5 };
-const GRID = { left: 268, right: 812, top: 12, bottom: 390, gap: 10, cols: 5, rows: 4 };
+// Corner rule (design/system/tokens.json layout.concentric; from the user's reference, 2026-12-03). Never type a
+// nested radius in. d is the distance between the edges, counting the outer shape's border (insets here are measured
+// from the outer shape's outer edge, so border = 0).
+//   close: concentric, inner = outer - d (share the centre)
+//   then:  held at half the outer corner, never below
+//   far:   eases back to the shape's own radius, from d = 1.25 x outer to d = 2 x outer (read off the reference chart)
+// pads: the inset, or [a, b] for unequal insets on the two sides of the corner: the smaller sets how close it is,
+// the larger how far it sits from the corner. around() is the rule outward.
+const concentric = (outer, pads, { border = 0, own = null } = {}) => {
+  const p = [pads].flat(), near = border + Math.min(...p), far = border + Math.max(...p);
+  const nested = Math.max(outer / 2, outer - near);
+  if (own === null) return nested;
+  const t = Math.min(1, Math.max(0, (far - 1.25 * outer) / (0.75 * outer)));
+  return nested + (own - nested) * t;
+};
+const around = (inner, gap, border = 0) => inner + border + gap;
+const DISPLAY_CORNER = 62;
+// 18 points top and bottom (the user, 2026-12-03: 12 was too thin); the screen stays 14 from the camera edge to cover the cutout.
+const INSET = { camera: 14, edge: 18 };
+const ISLAND = { x: INSET.camera, y: INSET.edge, w: LAYOUT === 'narrow' ? 240 : 320, h: H - 2 * INSET.edge, r: concentric(DISPLAY_CORNER, [INSET.camera, INSET.edge]) };
+for (const el of document.querySelectorAll('.island')) el.style.borderRadius = `${ISLAND.r}px`;
+const OPENING_GAP = 3; // the slab's opening round the screen
+const WELL_R = 13, CAP_INSET = { top: 3, side: 3, bottom: 6 };
+const CAP_R = concentric(WELL_R, [CAP_INSET.top, CAP_INSET.side]);
+const GRID = { left: LAYOUT === 'narrow' ? 268 : 348, right: 812, top: INSET.edge, bottom: H - INSET.edge, gap: 10, cols: 5, rows: 4 };
 const colW = (GRID.right - GRID.left - GRID.gap * (GRID.cols - 1)) / GRID.cols;
 const rowH = (GRID.bottom - GRID.top - GRID.gap * (GRID.rows - 1)) / GRID.rows;
 // Right edge: centred between the grid and the screen edge (812..874, so x = 843).
@@ -105,31 +146,51 @@ const allowTop = GRID.top + rowH + GRID.gap + 3, allowH = 2 * rowH + GRID.gap - 
 const SLOT = { x: EDGE_X - 11, y: allowTop, w: 22, h: allowH };
 // Each number key glows in its session's bot colour; the state is the light's rhythm, not its hue.
 // each session key glows in its bot's colour (A-11), from design/brand/clay.js
-const LIT = Object.fromEntries(window.Clay.SIX.map((K, i) => [i + 1, K.color]));
+// ?plate&lit renders every number key lit at full level, for the boards to fade in by rhythm
+const LIT_PLATE = PLATE && OPT.has('lit');
+const LIT = PLATE && !LIT_PLATE ? {} : Object.fromEntries(window.Clay.SIX.map((K, i) => [i + 1, K.color]));
 const STATE = { 1: 'run', 2: 'wait', 3: 'done', 4: 'idle', 5: 'err', 6: 'think' };
 const LIGHTS = [];
-const KEYS = [
+const KEY_GLOW = { underCap: 1, spill: 0.6 }; // design/system/tokens.json material.keyGlow.scene: the light under the glass, which the 0.62 glass dims
+let KEYS = [
   { c: 0, r: 0, num: 1 }, { c: 1, r: 0, num: 2 }, { c: 2, r: 0, num: 3 }, { c: 3, r: 0, w: 2, kind: 'action', lg: 'deny', gl: '✕' },
   { c: 0, r: 1, num: 4 }, { c: 1, r: 1, num: 5 }, { c: 2, r: 1, num: 6 }, { c: 3, r: 1, w: 2, h: 2, kind: 'primary', lg: 'allow', gl: '✓', right: true },
   { c: 0, r: 2, kind: 'action', lg: 'run<br>tests' }, { c: 1, r: 2, kind: 'action', lg: 'explain' }, { c: 2, r: 2, kind: 'action', lg: 'always<br>allow', unlit: true },
   { c: 0, r: 3, w: 2, kind: 'action', lg: 'redirect', hint: 'hold to talk' }, { c: 2, r: 3, kind: 'action', lg: 'cancel' }, { c: 3, r: 3, w: 2, kind: 'action', lg: 'send', gl: '↑', unlit: true, right: true },
 ];
+if (OMIT.includes('always')) KEYS = KEYS.filter((k) => !String(k.lg).startsWith('always'));
+if (LAYOUT === 'pair') KEYS = [{ c: 0, r: 0, w: 5, h: 4, kind: 'none' }]; // one well, no cap: the camera view
 for (const k of KEYS) {
   k.w ??= 1; k.h ??= 1; if (k.num) k.kind = 'glass';
   k.x = GRID.left + k.c * (colW + GRID.gap); k.y = GRID.top + k.r * (rowH + GRID.gap);
   k.cw = k.w * colW + (k.w - 1) * GRID.gap; k.ch = k.h * rowH + (k.h - 1) * GRID.gap;
-  k.cap = { x: k.x + 3, y: k.y + 3, w: k.cw - 6, h: k.ch - 9 }; // 3 points in, 6 at the bottom (Key.tsx)
+  k.cap = { x: k.x + CAP_INSET.side, y: k.y + CAP_INSET.top, w: k.cw - 2 * CAP_INSET.side, h: k.ch - CAP_INSET.top - CAP_INSET.bottom };
 }
 
 // ---------- legends over the canvas ----------
+// Optical padding (design/system/tokens.json layout.optical; the same rule as gen-boards.mjs): px = py + (lh - cap) / 2.
+// A glyph is a square one legend line-height tall at the key padding; the light is centred where a glyph would be.
+const TOK = await fetch('../system/tokens.json').then((r) => r.json());
+const CAP_HEIGHT = TOK.type.capHeight, KEY_PAD = TOK.layout.keyPad.y, DOT = TOK.layout.keyDot.size;
+const LEGEND = { size: TOK.type.legend.size, lh: TOK.type.legend.lineHeight }, HINT = { size: TOK.type.keyHint.size, lh: TOK.type.keyHint.lineHeight };
+const optical = (py, size, lh) => +(py + (lh - CAP_HEIGHT * size) / 2).toFixed(2);
+const KEY_PX = optical(KEY_PAD, LEGEND.size, LEGEND.lh), KEY_DOT = KEY_PAD + (LEGEND.lh - DOT) / 2;
+const HINT_TOP = +(KEY_PX - (HINT.lh - CAP_HEIGHT * HINT.size) / 2).toFixed(2);
+document.head.insertAdjacentHTML('beforeend', `<style>
+  .over .dot { top: ${KEY_DOT}px; left: ${KEY_DOT}px; width: ${DOT}px; height: ${DOT}px; border-radius: ${DOT / 2}px; }
+  .over .lg { bottom: ${KEY_PAD}px; left: ${KEY_PX}px; } .over .lg.r { right: ${KEY_PX}px; }
+  .over .gl { top: ${KEY_PAD}px; right: ${KEY_PAD}px; width: ${LEGEND.lh}px; height: ${LEGEND.lh}px; }
+  .over .hint { top: ${HINT_TOP}px; right: ${KEY_PX}px; }
+</style>`);
 const phone = document.getElementById('phone');
 for (const k of KEYS) {
+  if (PLATE || k.kind === 'none') continue;
   const o = document.createElement('div');
   o.className = 'over ' + k.kind + (k.unlit ? ' unlit' : '');
   Object.assign(o.style, { left: k.cap.x + 'px', top: k.cap.y - 2.5 + 'px', width: k.cap.w + 'px', height: k.cap.h + 'px' });
   o.innerHTML = k.num
     ? `<i class="dot" data-num="${k.num}" style="${LIT[k.num] ? `background:${LIT[k.num]};box-shadow:0 0 6px ${LIT[k.num]}` : ''}"></i><span class="num">${k.num}</span>`
-    : `${k.gl ? `<span class="gl" style="${k.right ? '' : 'left:10px;right:auto'}">${k.gl}</span>` : ''}${k.hint ? `<span class="hint">${k.hint}</span>` : ''}<span class="lg${k.right ? ' r' : ''}">${k.lg}</span>`;
+    : `${k.gl ? `<span class="gl" style="${k.right ? '' : `left:${KEY_PAD}px;right:auto`}">${k.gl}</span>` : ''}${k.hint ? `<span class="hint">${k.hint}</span>` : ''}<span class="lg${k.right ? ' r' : ''}">${k.lg}</span>`;
   phone.appendChild(o);
 }
 
@@ -211,8 +272,8 @@ const bodyMat = new THREE.MeshPhysicalMaterial({
 });
 {
   const outline = centred(W + 40, H + 40, 70);
-  outline.holes.push(holeAt(ISLAND.x - 3, ISLAND.y - 3, ISLAND.w + 6, ISLAND.h + 6, ISLAND.r + 3));
-  for (const k of KEYS) outline.holes.push(holeAt(k.x, k.y, k.cw, k.ch, 13));
+  outline.holes.push(holeAt(ISLAND.x - OPENING_GAP, ISLAND.y - OPENING_GAP, ISLAND.w + 2 * OPENING_GAP, ISLAND.h + 2 * OPENING_GAP, around(ISLAND.r, OPENING_GAP)));
+  for (const k of KEYS) outline.holes.push(holeAt(k.x, k.y, k.cw, k.ch, WELL_R));
   outline.holes.push(holeAt(SLOT.x, SLOT.y, SLOT.w, SLOT.h, SLOT.w / 2));
   const g = new THREE.ExtrudeGeometry(outline, { depth: SLAB - 1.4, bevelEnabled: true, bevelThickness: 1.0, bevelSize: 1.6, bevelSegments: 1, curveSegments: 48 });
   g.translate(0, 0, -SLAB + 1.2);
@@ -231,7 +292,7 @@ floor.position.z = -SLAB; floor.receiveShadow = true; scene.add(floor);
 // ---------- keycaps ----------
 const DEPTH = 6, BEVEL = 3.4;
 function capGeometry(w, h) {
-  const g = new THREE.ExtrudeGeometry(centred(w - BEVEL * 2, h - BEVEL * 2, 10 - BEVEL), { depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL, bevelSegments: 10, curveSegments: 32 });
+  const g = new THREE.ExtrudeGeometry(centred(w - BEVEL * 2, h - BEVEL * 2, Math.max(0, CAP_R - BEVEL)) /* the bevel adds BEVEL back: outer corner = CAP_R */, { depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL, bevelSegments: 10, curveSegments: 32 });
   g.translate(0, 0, BEVEL); return g;
 }
 const mats = {
@@ -244,7 +305,7 @@ for (const k of KEYS) {
   const mid = at(k.cap.x + k.cap.w / 2, k.cap.y + k.cap.h / 2);
   const base = -SLAB + 0.4;
   if (k.kind === 'glass') {
-    const face = new THREE.Mesh(new THREE.ShapeGeometry(centred(k.cap.w - 4, k.cap.h - 4, 8)), new THREE.MeshStandardMaterial({ color: 0x3c3c40, roughness: 1 }));
+    const face = new THREE.Mesh(new THREE.ShapeGeometry(centred(k.cap.w - 4, k.cap.h - 4, concentric(CAP_R, 2))), new THREE.MeshStandardMaterial({ color: 0x3c3c40, roughness: 1 }));
     face.position.set(mid.x, mid.y, base + 0.2); face.receiveShadow = true; scene.add(face);
     if (LIT[k.num]) {
       const glow = new THREE.Mesh(new THREE.PlaneGeometry(k.cap.w * 1.15, k.cap.h * 1.2), additive(LIT[k.num], 0.9));
@@ -256,6 +317,7 @@ for (const k of KEYS) {
       LIGHTS.push({ num: k.num, state: STATE[k.num], glow, spill });
     }
   }
+  if (k.kind === 'none') continue;
   const cap = new THREE.Mesh(capGeometry(k.cap.w, k.cap.h), mats[k.kind]);
   cap.position.set(mid.x, mid.y, base);
   cap.castShadow = k.kind !== 'glass';
@@ -335,14 +397,14 @@ const level = (state, t) => {
   }
 };
 const dots = Object.fromEntries([...document.querySelectorAll('.dot[data-num]')].map((d) => [d.dataset.num, d]));
-const still = new URLSearchParams(location.search).has('still');
+const still = OPT.has('still') || PLATE;
 renderer.render(scene, cam);
 renderer.shadowMap.autoUpdate = false; // nothing that casts a shadow moves
 const frame = (ms) => {
   const t = ms / 1000;
   for (const L of LIGHTS) {
-    const v = level(L.state, t);
-    L.glow.material.opacity = 0.45 * v; L.spill.material.opacity = 0.28 * v; // pastel light adds up fast; kept low so the key stays dark
+    const v = LIT_PLATE ? 1 : level(L.state, t);
+    L.glow.material.opacity = KEY_GLOW.underCap * v; L.spill.material.opacity = KEY_GLOW.spill * v; // tokens material.keyGlow
     if (dots[L.num]) dots[L.num].style.opacity = String(0.25 + 0.75 * v);
   }
   renderer.render(scene, cam);

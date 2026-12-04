@@ -512,10 +512,10 @@ const pairing: Pairing = {
   secret: stored.secret,
 };
 
-console.log(`Deck agent, protocol version ${PROTOCOL_VERSION}`);
+console.log(`Pipdeck agent, protocol version ${PROTOCOL_VERSION}`);
 console.log(`Link on port ${LINK_PORT} (${pairing.hosts.join(', ') || 'no network address found'})`);
 console.log(`Hooks on http://127.0.0.1:${HOOK_PORT}/hooks/permission-request, /hooks/stop and /hooks/event`);
-console.log('Scan this with the Deck app to pair:');
+console.log('Scan this with the Pipdeck app to pair:');
 qrcode.generate(JSON.stringify(pairing), { small: true }, (qr) => {
   console.log(qr);
   // The same code as a page, for when the terminal is too narrow to show it whole.
@@ -523,7 +523,7 @@ qrcode.generate(JSON.stringify(pairing), { small: true }, (qr) => {
   const page = join(homedir(), '.deck', 'pair.html');
   writeFileSync(
     page,
-    `<!doctype html><meta charset="utf-8"><title>Pair Deck</title>
+    `<!doctype html><meta charset="utf-8"><title>Pair Pipdeck</title>
 <body style="margin:0;background:#fff;display:grid;place-items:center;min-height:100vh">
 <pre style="font:16px/1 Consolas,monospace;letter-spacing:0;color:#000">${qr}</pre></body>`,
     { mode: 0o600 },

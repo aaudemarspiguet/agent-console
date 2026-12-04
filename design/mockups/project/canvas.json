@@ -1,36 +1,304 @@
 {
   "v": 3,
-  "createdOnFiles": {"v": 1, "at": "2026-11-12T23:30:00Z"},
-  "title": "Phone Deck Mockups",
-  "launch": {"view": "canvas"},
-  "pages": [],
+  "attachments": {},
   "boards": {
-    "Island1.dc.html": {"x": 0, "y": 0, "w": 874, "h": 402, "title": "1 · At rest: the screen sits over the camera and shows the session list", "radius": 44, "is_interactive": true},
-    "Island2.dc.html": {"x": 954, "y": 0, "w": 874, "h": 402, "title": "2 · The session list, swiped to change page", "radius": 44, "is_interactive": true},
-    "Island3.dc.html": {"x": 1908, "y": 0, "w": 874, "h": 402, "title": "3 · No press: a request fills the screen, answer keys light", "radius": 44, "is_interactive": true},
-    "Island4.dc.html": {"x": 2862, "y": 0, "w": 874, "h": 402, "title": "4a · Press allow: a short half-height confirmation, then the list", "radius": 44, "is_interactive": true},
-    "Island5.dc.html": {"x": 3816, "y": 0, "w": 874, "h": 402, "title": "4b · Or hold redirect and speak", "radius": 44, "is_interactive": true},
-    "Island6.dc.html": {"x": 4770, "y": 0, "w": 874, "h": 402, "title": "5 · Let go, read the transcript, press send", "radius": 44, "is_interactive": true},
-    "Island7.dc.html": {"x": 0, "y": 702, "w": 874, "h": 402, "title": "6 · No press: the agent finishes its turn", "radius": 44, "is_interactive": true},
-    "Island8.dc.html": {"x": 954, "y": 702, "w": 874, "h": 402, "title": "Any time · Press a number: its session opens, and the wheel light comes on", "radius": 44, "is_interactive": true},
-    "Island9.dc.html": {"x": 1908, "y": 702, "w": 874, "h": 402, "title": "Hidden request · Tap the screen: the request hides, its row turns amber, the answer keys go dark", "radius": 44, "is_interactive": true},
-    "IslandLayout1.dc.html": {"x": 2862, "y": 702, "w": 874, "h": 402, "title": "Layout 1 · Touch and hold the plate: move or remove keys and the wheel", "radius": 44, "is_interactive": true},
-    "IslandLayout2.dc.html": {"x": 3816, "y": 702, "w": 874, "h": 402, "title": "Layout 2 · Add a Key lists what is not on the deck", "radius": 44, "is_interactive": true},
-    "IslandPair.dc.html": {"x": 4770, "y": 702, "w": 874, "h": 402, "title": "First run · Pair with the PC", "radius": 44},
-    "Effort1.dc.html": {"x": 0, "y": 1404, "w": 874, "h": 402, "title": "Effort 1 · Turn the wheel: the island shows the level for the selected session", "radius": 44, "is_interactive": true},
-    "Effort2.dc.html": {"x": 954, "y": 1404, "w": 874, "h": 402, "title": "Effort 2 · Stop turning: the PC sets it once, for the next message", "radius": 44, "is_interactive": true},
-    "Effort3.dc.html": {"x": 1908, "y": 1404, "w": 874, "h": 402, "title": "Effort 3 · If the PC cannot confirm the change, the island says so", "radius": 44, "is_interactive": true},
-    "Reply1.dc.html": {"x": 2862, "y": 1404, "w": 874, "h": 402, "title": "Saved reply 1 · Press a saved-reply key: the island shows its text, nothing is sent yet", "radius": 44, "is_interactive": true},
-    "Reply2.dc.html": {"x": 3816, "y": 1404, "w": 874, "h": 402, "title": "Saved reply 2 · Press send: it is queued for the end of the turn", "radius": 44, "is_interactive": true},
-    "DesktopPhones.dc.html": {"x": 0, "y": 2406, "w": 1280, "h": 800, "title": "Desktop 1 · Phones", "expand": "fill"},
-    "DesktopAgents.dc.html": {"x": 1360, "y": 2406, "w": 1280, "h": 800, "title": "Desktop 2 · Agents", "expand": "fill"},
-    "DesktopReplies.dc.html": {"x": 2720, "y": 2406, "w": 1280, "h": 800, "title": "Desktop 3 · Saved replies", "expand": "fill"},
-    "DesktopTray.dc.html": {"x": 4080, "y": 2406, "w": 320, "h": 248, "title": "Desktop 4 · Tray menu"}
+    "DesktopAgents.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "title": "Desktop 2 · Agents",
+      "w": 1280,
+      "x": 1360,
+      "y": 3810
+    },
+    "DesktopPhones.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "title": "Desktop 1 · Phones",
+      "w": 1280,
+      "x": 0,
+      "y": 3810
+    },
+    "DesktopReplies.dc.html": {
+      "expand": "fill",
+      "h": 800,
+      "title": "Desktop 3 · Saved replies",
+      "w": 1280,
+      "x": 2720,
+      "y": 3810
+    },
+    "DesktopTray.dc.html": {
+      "h": 248,
+      "title": "Desktop 4 · Tray menu",
+      "w": 320,
+      "x": 4080,
+      "y": 3810
+    },
+    "Effort1.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Effort 1 · Slide the strip: the island lists the levels for the selected session",
+      "w": 874,
+      "x": 0,
+      "y": 1404
+    },
+    "Effort2.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Effort 2 · Let go: the PC sets it once, for the next message; the result replaces the Effort line",
+      "w": 874,
+      "x": 954,
+      "y": 1404
+    },
+    "Effort3.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Effort 3 · If the PC cannot confirm the change, the island says so in place",
+      "w": 874,
+      "x": 1908,
+      "y": 1404
+    },
+    "Island1.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "1 · At rest: each session is its own clay bot; resting rows end with Idle, Finished or Errored",
+      "w": 874,
+      "x": 0,
+      "y": 0
+    },
+    "Island10.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Start a session 4 · Its bot pops in and its key starts to glow",
+      "w": 874,
+      "x": 2862,
+      "y": 2106
+    },
+    "Island2.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "2 · The session list; an empty key's row says how to start one",
+      "w": 874,
+      "x": 954,
+      "y": 0
+    },
+    "Island3.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "3 · No press: a request fills the screen, answer keys light",
+      "w": 874,
+      "x": 1908,
+      "y": 0
+    },
+    "Island4.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "4a · Press allow: the result shows in place, at full height, then the list",
+      "w": 874,
+      "x": 2862,
+      "y": 0
+    },
+    "Island5.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "4b · Or hold redirect and speak",
+      "w": 874,
+      "x": 3816,
+      "y": 0
+    },
+    "Island6.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "5 · Let go, read the transcript, press send",
+      "w": 874,
+      "x": 4770,
+      "y": 0
+    },
+    "Island7.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "6 · No press: the agent finishes its turn, shown in place",
+      "w": 874,
+      "x": 0,
+      "y": 702
+    },
+    "Island8.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Any time · Press a number: its session opens with its last reply and tool calls, and the effort strip glows",
+      "w": 874,
+      "x": 954,
+      "y": 702
+    },
+    "Island9.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Hidden request · Tap the screen: the request hides, the bot jumps in its row, its key blinks, the answer keys go dark",
+      "w": 874,
+      "x": 1908,
+      "y": 702
+    },
+    "IslandLayout1.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Layout · Hold the plate: drag a key from Add a Key into an empty well; drag one off to remove it",
+      "w": 874,
+      "x": 2862,
+      "y": 702
+    },
+    "IslandPair.dc.html": {
+      "h": 402,
+      "radius": 62,
+      "title": "First run · Pair with the PC",
+      "w": 874,
+      "x": 4770,
+      "y": 702
+    },
+    "IslandSettings.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Settings · Swipe the list to its last page: Keys opens layout mode, PC opens pairing",
+      "w": 874,
+      "x": 3816,
+      "y": 702
+    },
+    "Open1.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Open 1 · Press a number, halfway: other rows faded, its row rising, its box rising from below",
+      "w": 874,
+      "x": 0,
+      "y": 2808
+    },
+    "Open2.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Open 2 · The end of the same movement: the reply and its tool calls in one box",
+      "w": 874,
+      "x": 954,
+      "y": 2808
+    },
+    "Reply1.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Saved reply 1 · Press a saved-reply key: the island shows its text, nothing is sent yet",
+      "w": 874,
+      "x": 2862,
+      "y": 1404
+    },
+    "Reply2.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Saved reply 2 · Press send: it is queued for the end of the turn, shown in place",
+      "w": 874,
+      "x": 3816,
+      "y": 1404
+    },
+    "Spawn1.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Start a session 1 · An empty number key opens New session in the last folder",
+      "w": 874,
+      "x": 0,
+      "y": 2106
+    },
+    "Spawn2.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Start a session 2 · Hold Redirect to say the prompt",
+      "w": 874,
+      "x": 954,
+      "y": 2106
+    },
+    "Spawn3.dc.html": {
+      "h": 402,
+      "is_interactive": true,
+      "radius": 62,
+      "title": "Start a session 3 · Send starts Claude Code on the PC",
+      "w": 874,
+      "x": 1908,
+      "y": 2106
+    }
   },
-  "order": ["Island1.dc.html", "Island2.dc.html", "Island3.dc.html", "Island4.dc.html", "Island5.dc.html", "Island6.dc.html", "Island7.dc.html", "Island8.dc.html", "Island9.dc.html", "IslandLayout1.dc.html", "IslandLayout2.dc.html", "IslandPair.dc.html", "Effort1.dc.html", "Effort2.dc.html", "Effort3.dc.html", "Reply1.dc.html", "Reply2.dc.html", "DesktopPhones.dc.html", "DesktopAgents.dc.html", "DesktopReplies.dc.html", "DesktopTray.dc.html"],
+  "createdOnFiles": {
+    "at": "2026-11-12T23:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t-phone",
+    "t-desktop"
+  ],
   "notes": {
-    "t-phone": {"x": 0, "y": -300, "text": "iPhone app: the island deck. A white outline marks the key or wheel in use", "kind": "title1", "maxW": 5644},
-    "t-desktop": {"x": 0, "y": 2106, "text": "Windows tray agent", "kind": "title1", "maxW": 4400}
+    "t-desktop": {
+      "kind": "title1",
+      "maxW": 4400,
+      "text": "Windows tray agent",
+      "w": 240,
+      "x": 0,
+      "y": 3510
+    },
+    "t-phone": {
+      "kind": "title1",
+      "maxW": 5644,
+      "text": "iPhone app: the island deck, on the plate rendered from the 3D scene. A white outline marks the key or strip in use",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
   },
-  "designSystems": []
+  "order": [
+    "Island1.dc.html",
+    "Island2.dc.html",
+    "Island3.dc.html",
+    "Island4.dc.html",
+    "Island5.dc.html",
+    "Island6.dc.html",
+    "Island7.dc.html",
+    "Island8.dc.html",
+    "Island9.dc.html",
+    "IslandSettings.dc.html",
+    "IslandLayout1.dc.html",
+    "IslandPair.dc.html",
+    "Effort1.dc.html",
+    "Effort2.dc.html",
+    "Effort3.dc.html",
+    "Reply1.dc.html",
+    "Reply2.dc.html",
+    "Spawn1.dc.html",
+    "Spawn2.dc.html",
+    "Spawn3.dc.html",
+    "Island10.dc.html",
+    "Open1.dc.html",
+    "Open2.dc.html",
+    "DesktopPhones.dc.html",
+    "DesktopAgents.dc.html",
+    "DesktopReplies.dc.html",
+    "DesktopTray.dc.html"
+  ],
+  "pages": [],
+  "title": "Phone Deck Mockups"
 }

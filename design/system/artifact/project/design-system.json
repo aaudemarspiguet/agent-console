@@ -1,0 +1,325 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-03T12:16:28.182Z"
+  },
+  "title": "Pipdeck",
+  "namespace": "Pipdeck",
+  "libraries": [],
+  "sections": {},
+  "groups": [
+    "Plates",
+    "Bots"
+  ],
+  "assetGroups": {
+    "Plates": {
+      "name": "Plates",
+      "tile": "l",
+      "order": [
+        "narrow.png",
+        "narrow-lit.png",
+        "wide.png",
+        "wide-lit.png"
+      ],
+      "files": {
+        "narrow.png": {
+          "name": "narrow.png",
+          "blob": "a3c214a6db216ea2d888ecdab858fd16",
+          "size": 233351,
+          "type": "image/png"
+        },
+        "narrow-lit.png": {
+          "name": "narrow-lit.png",
+          "blob": "d26f933c271572e95f92ee2ab9475c68",
+          "size": 326595,
+          "type": "image/png"
+        },
+        "wide.png": {
+          "name": "wide.png",
+          "blob": "dfd332f8877da6377d4118495105c023",
+          "size": 232067,
+          "type": "image/png"
+        },
+        "wide-lit.png": {
+          "name": "wide-lit.png",
+          "blob": "6e555fe13489ecab9f26793a23400609",
+          "size": 313200,
+          "type": "image/png"
+        }
+      }
+    },
+    "Bots": {
+      "name": "Bots",
+      "tile": "s",
+      "order": [
+        "bot1-idle.svg",
+        "bot1-think.svg",
+        "bot1-run.svg",
+        "bot1-wait.svg",
+        "bot1-done.svg",
+        "bot1-err.svg",
+        "bot2-idle.svg",
+        "bot2-think.svg",
+        "bot2-run.svg",
+        "bot2-wait.svg",
+        "bot2-done.svg",
+        "bot2-err.svg",
+        "bot3-idle.svg",
+        "bot3-think.svg",
+        "bot3-run.svg",
+        "bot3-wait.svg",
+        "bot3-done.svg",
+        "bot3-err.svg",
+        "bot4-idle.svg",
+        "bot4-think.svg",
+        "bot4-run.svg",
+        "bot4-wait.svg",
+        "bot4-done.svg",
+        "bot4-err.svg",
+        "bot5-idle.svg",
+        "bot5-think.svg",
+        "bot5-run.svg",
+        "bot5-wait.svg",
+        "bot5-done.svg",
+        "bot5-err.svg",
+        "bot6-idle.svg",
+        "bot6-think.svg",
+        "bot6-run.svg",
+        "bot6-wait.svg",
+        "bot6-done.svg",
+        "bot6-err.svg"
+      ],
+      "files": {
+        "bot1-idle.svg": {
+          "name": "bot1-idle.svg",
+          "blob": "6d4f0c9baa6671a47c4de148bb086bbf",
+          "size": 25142,
+          "type": "image/svg+xml"
+        },
+        "bot1-think.svg": {
+          "name": "bot1-think.svg",
+          "blob": "ae8bebbbb04056bd1300db2ee8441e66",
+          "size": 24642,
+          "type": "image/svg+xml"
+        },
+        "bot1-run.svg": {
+          "name": "bot1-run.svg",
+          "blob": "1b7a9130824d354fd973571504e9d871",
+          "size": 25223,
+          "type": "image/svg+xml"
+        },
+        "bot1-wait.svg": {
+          "name": "bot1-wait.svg",
+          "blob": "498f8b6ec182675baf9ad3a4cc5141f7",
+          "size": 23738,
+          "type": "image/svg+xml"
+        },
+        "bot1-done.svg": {
+          "name": "bot1-done.svg",
+          "blob": "fdc9ec4f3c1ddb54f1bdd8a6496a21e6",
+          "size": 23401,
+          "type": "image/svg+xml"
+        },
+        "bot1-err.svg": {
+          "name": "bot1-err.svg",
+          "blob": "025a38ddf0047b545fb40b7c79bebc6a",
+          "size": 25269,
+          "type": "image/svg+xml"
+        },
+        "bot2-idle.svg": {
+          "name": "bot2-idle.svg",
+          "blob": "16da36671ca3f02e0c774c52fa021c8f",
+          "size": 27054,
+          "type": "image/svg+xml"
+        },
+        "bot2-think.svg": {
+          "name": "bot2-think.svg",
+          "blob": "28401e3bd1da6fa985e4cc42a042765d",
+          "size": 26518,
+          "type": "image/svg+xml"
+        },
+        "bot2-run.svg": {
+          "name": "bot2-run.svg",
+          "blob": "5ffd4dc31d013bfe7391fd52a83d0f18",
+          "size": 27141,
+          "type": "image/svg+xml"
+        },
+        "bot2-wait.svg": {
+          "name": "bot2-wait.svg",
+          "blob": "3bdc02a82c2101d2bcdb8e1eb8139994",
+          "size": 25654,
+          "type": "image/svg+xml"
+        },
+        "bot2-done.svg": {
+          "name": "bot2-done.svg",
+          "blob": "e6f8c354e8a40e7f8ad4e0ecf51a78ce",
+          "size": 25291,
+          "type": "image/svg+xml"
+        },
+        "bot2-err.svg": {
+          "name": "bot2-err.svg",
+          "blob": "7c38dc04839a79b1a4901d709eac5602",
+          "size": 27125,
+          "type": "image/svg+xml"
+        },
+        "bot3-idle.svg": {
+          "name": "bot3-idle.svg",
+          "blob": "398a8faaf0ec4d5e04699936ad7b090e",
+          "size": 27687,
+          "type": "image/svg+xml"
+        },
+        "bot3-think.svg": {
+          "name": "bot3-think.svg",
+          "blob": "f6d1ab3e85d0264f8389a24a9801ab77",
+          "size": 27194,
+          "type": "image/svg+xml"
+        },
+        "bot3-run.svg": {
+          "name": "bot3-run.svg",
+          "blob": "22c16ddd37dd5f31e8553352a69073de",
+          "size": 27769,
+          "type": "image/svg+xml"
+        },
+        "bot3-wait.svg": {
+          "name": "bot3-wait.svg",
+          "blob": "938ead7f45f4c1915b99dcee7bbecf47",
+          "size": 26327,
+          "type": "image/svg+xml"
+        },
+        "bot3-done.svg": {
+          "name": "bot3-done.svg",
+          "blob": "cd511512f608ad8d139901bf062f33a1",
+          "size": 25927,
+          "type": "image/svg+xml"
+        },
+        "bot3-err.svg": {
+          "name": "bot3-err.svg",
+          "blob": "e429c7209feb02e92e68248c36d2a5e0",
+          "size": 27810,
+          "type": "image/svg+xml"
+        },
+        "bot4-idle.svg": {
+          "name": "bot4-idle.svg",
+          "blob": "856acb700818abc2ff8239a19e9c0e0c",
+          "size": 25815,
+          "type": "image/svg+xml"
+        },
+        "bot4-think.svg": {
+          "name": "bot4-think.svg",
+          "blob": "583b66d4a68344db6f7e024cbe7b0cbe",
+          "size": 25297,
+          "type": "image/svg+xml"
+        },
+        "bot4-run.svg": {
+          "name": "bot4-run.svg",
+          "blob": "3cf9e0d647a222f2499a7aaf4341afa0",
+          "size": 25872,
+          "type": "image/svg+xml"
+        },
+        "bot4-wait.svg": {
+          "name": "bot4-wait.svg",
+          "blob": "fa9632b23a8c9b1fad371a98aba8efa2",
+          "size": 24392,
+          "type": "image/svg+xml"
+        },
+        "bot4-done.svg": {
+          "name": "bot4-done.svg",
+          "blob": "649e620ca68c6805377462b23b07864e",
+          "size": 24014,
+          "type": "image/svg+xml"
+        },
+        "bot4-err.svg": {
+          "name": "bot4-err.svg",
+          "blob": "3edca9be68ff6a1c17aa34f4ccd56b20",
+          "size": 25866,
+          "type": "image/svg+xml"
+        },
+        "bot5-idle.svg": {
+          "name": "bot5-idle.svg",
+          "blob": "de38b096f75affe6011f666a2d5dbc61",
+          "size": 25428,
+          "type": "image/svg+xml"
+        },
+        "bot5-think.svg": {
+          "name": "bot5-think.svg",
+          "blob": "9c856cb880180a7cc1dc044544fd055a",
+          "size": 24912,
+          "type": "image/svg+xml"
+        },
+        "bot5-run.svg": {
+          "name": "bot5-run.svg",
+          "blob": "02cbbfa9c4319b3619b3835af52d3bbe",
+          "size": 25475,
+          "type": "image/svg+xml"
+        },
+        "bot5-wait.svg": {
+          "name": "bot5-wait.svg",
+          "blob": "04d9f43d9ef67d390aeca7968bf18993",
+          "size": 24021,
+          "type": "image/svg+xml"
+        },
+        "bot5-done.svg": {
+          "name": "bot5-done.svg",
+          "blob": "4f1a86e82594a82c226b271a22432ca9",
+          "size": 23629,
+          "type": "image/svg+xml"
+        },
+        "bot5-err.svg": {
+          "name": "bot5-err.svg",
+          "blob": "df9ac213571a81b02b3d5618ce9fc752",
+          "size": 25478,
+          "type": "image/svg+xml"
+        },
+        "bot6-idle.svg": {
+          "name": "bot6-idle.svg",
+          "blob": "3533c115cb578699c8d0f8a3e593cdc9",
+          "size": 32402,
+          "type": "image/svg+xml"
+        },
+        "bot6-think.svg": {
+          "name": "bot6-think.svg",
+          "blob": "ac97a28e095a0122cfb5daa217be43ef",
+          "size": 31878,
+          "type": "image/svg+xml"
+        },
+        "bot6-run.svg": {
+          "name": "bot6-run.svg",
+          "blob": "b849b44713923385311b1ff60580dbd6",
+          "size": 32492,
+          "type": "image/svg+xml"
+        },
+        "bot6-wait.svg": {
+          "name": "bot6-wait.svg",
+          "blob": "b68d349d6ed3196ceae564b436614f4d",
+          "size": 31042,
+          "type": "image/svg+xml"
+        },
+        "bot6-done.svg": {
+          "name": "bot6-done.svg",
+          "blob": "f930327861b4a1405ed9f99a193ab799",
+          "size": 30648,
+          "type": "image/svg+xml"
+        },
+        "bot6-err.svg": {
+          "name": "bot6-err.svg",
+          "blob": "b20b4f33254e614439396b586edb1ec6",
+          "size": 32456,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "by": "Amogh Paruvelli",
+    "at": "2026-12-03T12:16:28.182Z",
+    "via": "Claude Code",
+    "note": "Built from design/system/tokens.json and the board generator"
+  }
+}
