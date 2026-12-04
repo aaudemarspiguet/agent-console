@@ -654,7 +654,7 @@ Every gap between the app and brief 37, the open tasks above and what the owner 
 
 **Now (small, on the phone app):**
 - [ ] #12 Remove the hint lines from the island (K-7)
-- [ ] #9 Corner radii: continuous corners and concentric controls (items 3 to 5; 1 and 2 fixed in PR #11)
+- [ ] #9 Corners: matching curves for screen, opening and caps, and controls through the corner rule
 - [ ] #13 Settings as the list's last page: Keys and PC (K-5, C-1)
 - [ ] #24 Docs and design-system README still describe the widening screen (T20)
 - [ ] #28 Which screen lost the dots and swipe? (waits on the owner)
@@ -677,6 +677,8 @@ Every gap between the app and brief 37, the open tasks above and what the owner 
 - [ ] #23 Pair more than one PC
 - [ ] #26 Run the PC side in the cloud, "cloud pips" (needs a brief change: N-1, N-3)
 - [ ] #27 Explore a silver slab look
+- [ ] #29 Decide portrait (P-1, open decision 1)
+- [ ] #30 Before the repo goes public: licence and history cleanup
 
 ## Open decisions
 
