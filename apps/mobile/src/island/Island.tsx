@@ -212,21 +212,19 @@ const styles = StyleSheet.create({
   shadow: {
     position: 'absolute',
     zIndex: 3,
-    borderCurve: 'continuous',
     boxShadow: '0 18px 44px rgba(0,0,0,0.6)',
   },
   opening: {
     position: 'absolute',
     zIndex: 4,
     overflow: 'hidden',
-    borderCurve: 'continuous',
   },
   screen: {
     position: 'absolute',
     backgroundColor: '#000000',
     overflow: 'hidden',
-    // Apple's continuous corner, as the display's own (iOS only; the web draws a circular arc).
-    borderCurve: 'continuous',
+    // Circular arcs, the curve the 3D render draws the opening, wells and caps with, so every nested
+    // corner shares its centre with the one outside it (#9). A continuous corner pokes past the opening.
     boxShadow: '0 0 0 1px rgba(255,255,255,0.07)',
   },
   content: {
