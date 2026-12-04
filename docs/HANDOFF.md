@@ -1,6 +1,6 @@
-# Handoff: state of the project on 2026-11-13
+# Handoff: Pipdeck
 
-Read this with [product-brief.md](../product-brief.md) (version 24), which holds the requirements. This file holds where the work stands, what is wrong, and the tasks in order.
+Read this with [product-brief.md](../product-brief.md) (version 37), which holds the requirements. This file holds where the work stands, the decisions made, the history of the work (T1 to T20), and the plan of open issues. **Start with "State now" and "Plan: tracked issues" below; the owner's working rules are in `CLAUDE.md`.**
 
 ## What the product is
 
@@ -10,12 +10,12 @@ A free iPhone app that sits beside the keyboard as a "deck" for coding agents, w
 
 | Path | What it is | State |
 |---|---|---|
-| `product-brief.md` | Requirements, trade-offs, feasibility research | Current (version 15) |
+| `product-brief.md` | Requirements, trade-offs, feasibility research | Current (version 37) |
 | `competitor-research.md` | Earlier research on similar products | Reference |
-| `apps/mobile` | The phone app: Expo SDK 58, React Native 0.88, TypeScript | Runs in a development build on the iPhone (T10) and in Expo Go; one screen; does not match the design yet |
+| `apps/mobile` | The phone app: Expo SDK 58, React Native 0.88, TypeScript | Runs in a development build on the iPhone, updated over the air from the cloud build (`.github/workflows/pipdeck-ios.yml`); brief 37 look, fixed screen, drum roll |
 | `apps/agent` | The PC side: a Node script | QR pairing, encrypted WebSocket link, Claude Code hook endpoints (T8); session tracking, the hook installer and a stand-in phone (T14) |
 | `packages/protocol` | Code shared by phone and PC | Message shapes and the encrypted channel (T8) |
-| `design/mockups` | The design boards (HTML) and the scripts that generate them | Current design, drawn at the wrong phone size |
+| `design/mockups` | The design boards (HTML) and the scripts that generate them | Real phone size; behind the app on a few points (see State now) |
 | `design/saved-keycaps-v1` | An older design, kept for reference | Superseded |
 | `spike/console-typing` | Scripts that proved the effort-wheel route | Working test scripts, not product code; G0-5 done (T9) |
 | `spike/connection` | Notes and a playground project for the connection spike | T8; the code itself is in `apps/` and `packages/` |
@@ -28,22 +28,16 @@ A free iPhone app that sits beside the keyboard as a "deck" for coding agents, w
 - **Bundle identifier:** `dev.amoghmade.agentconsole`, from the user's domain `amoghmade.dev`. Registered with Apple, so it cannot change without starting again as a new app. It does not depend on the product name.
 - **Keys:** fixed legends, one action each, no app icons on keys, nothing changes outside the island except lights (K-1 to K-3).
 - **Key grid:** five columns by four rows (K-11), six number keys (K-10), two saved-reply keys (R-1 to R-5).
-- **Effort wheel:** required (K-9, E-1 to E-7), delivered by typing `/effort` into the session's console.
-- **Product name:** must not contain "Claude". The user renamed the workspace to `agent-console`; the app's display name is still the working title "Deck".
+- **Effort control:** required (K-9, E-1 to E-7), now a flush crystal strip on the plate's edge (the "effort strip"), delivered by typing `/effort` into the session's console (issue #17).
+- **Product name:** must not contain "Claude". The user renamed the workspace to `agent-console`; the app is named **Pipdeck** (2026-12-03).
 
-## What is wrong right now
+## State now (2026-12-04)
 
-The phone app's look was written without ever being viewed, and it does not match the mockups. The user has seen it on an iPhone 17 and reported:
-
-1. **The "Effort" label wrapped onto two lines.** Fixed in T4; confirmed on the phone.
-2. **The glass and softness are missing.** The mockups blur what is behind each key and put a blurred coloured glow under lit keys. The app uses flat gradients and has no glow.
-3. **The island pill was thicker than the phone's own cutout,** leaving a visible black border (49 × 137 against 37 × 125). Fixed in T4; confirmed on the phone.
-4. **Left out on purpose so far:** glyphs on keys, the plate's grain texture, and every lit state (all lights are off because nothing is connected).
-
-Two causes sit under all of these:
-
-- **Nobody could see the result.** There is no iPhone simulator on Windows, and only type checks were run.
-- **The mockups were the wrong size** (844 by 390; the phone is 874 by 402). Fixed in T3.
+- **On main and on the owner's phone:** brief 37's island (full-height results, effort list, row text, Allo with mono for agent output), the 3D deck look with the number-keycap grey slab, clay pips without noses, the fixed 240 × 366 screen that changes views with a drum roll and rests the active agent's pip at its bottom edge, the corner rule for boxes, the jiggle clipped to the opening, number keys in reading order with the camera on the right, and the Pair screen that stays until a PC is paired and opens from the link mark. Shipped as EAS update group 9ee55848 on the preview channel (merge of PR #11, which brought in #2, #3, #5 and #10).
+- **Cloud builds:** `.github/workflows/pipdeck-ios.yml` builds on Expo's servers and sends an over-the-air update when the native fingerprint matches a finished build. It has **no branch filter**: any push that touches `apps/mobile/**`, `packages/protocol/**`, `design/system/tokens.json` or `pnpm-lock.yaml` publishes to the owner's phone. See `CLAUDE.md` for how to avoid that.
+- **Seeing the app:** `.github/workflows/render-motion-stills.yml` renders full-screen stills of the web build (`design/mockups/render-motion.py`) and pushes them to the `motion-stills-out` branch.
+- **Where the boards and the app differ, the app on main wins.** The boards in `design/mockups/project` still show the widening screen (Open1, Open2), a pip in the session header, and the darker slab; the owner replaced all three on 2026-12-03 (issue #24).
+- **Open work:** every gap is an issue; the order is the plan below ("Plan: tracked issues"). Issues labelled `needs-owner` wait on the owner's decision or hardware; skip them until the owner acts.
 
 ## Measured on the iPhone 17 (2026-11-13, T1)
 
@@ -668,7 +662,7 @@ Every gap between the app and brief 37, the open tasks above and what the owner 
 - [ ] #16 Start a session from an empty number key (A-2, Spawn1 to Spawn3)
 - [ ] #20 Revoke a paired phone on the PC (C-3)
 
-**Needs the owner first:**
+**Needs the owner first (label `needs-owner`: #19, #21, #25, #26, #28, #29, #30):**
 - [ ] #19 Live Activity updates in the background (T18, K-12; needs an APNs key from the Apple Developer account)
 
 **Later:**
@@ -677,7 +671,7 @@ Every gap between the app and brief 37, the open tasks above and what the owner 
 - [ ] #23 Pair more than one PC
 - [ ] #26 Run the PC side in the cloud, "cloud pips" (needs a brief change: N-1, N-3)
 - [ ] #27 Explore a silver slab look
-- [ ] #29 Decide portrait (P-1, open decision 1)
+- [ ] #29 Portrait mode (spec in `docs/portrait.md`; 7 open questions for the owner first)
 - [ ] #30 Before the repo goes public: licence and history cleanup
 
 ## Open decisions

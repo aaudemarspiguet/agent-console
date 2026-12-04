@@ -38,7 +38,7 @@ To view the boards, serve `design/mockups` (`.claude/launch.json` has a `mockups
 
 ## State now
 
-The design is ahead of the app. Brief version 37 and the boards describe the target; **the phone app has not been brought up to it.** The app still has a half-height island card, an Add a Key sheet, no Settings page, the old row text, footer hints and system font.
+Most of brief 37 is now in the app on main (2026-12-04): full-height results, the effort list, row text, Allo with mono, the session box with tool calls. Still missing: the Settings page (#13), layout mode (#14) and removing the hint lines (#12). The open/close widening below was replaced by the fixed screen with a drum roll (T20 in `docs/HANDOFF.md`). The full plan is in `docs/HANDOFF.md`, "Plan: tracked issues".
 
 What changed in the design (all decided by the owner on 2026-12-03):
 
